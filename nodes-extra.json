@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-15 23:56 CST",
+  "nodes": {
+    "bage-hk": {
+      "updatedAt": "2026-12-15 23:56 CST",
+      "summary": "双栈原生低风险家宽 IP · 国际单线程 ~940 Mbps · FDCservers + Hytron 混合 BGP · EPYC 7663 (Top 1.6%)",
+      "badges": [
+        { "label": "原生IP", "tone": "emerald" },
+        { "label": "家宽识别", "tone": "emerald" },
+        { "label": "国际 940M", "tone": "blue" },
+        { "label": "非Lumen", "tone": "amber" }
+      ],
+      "bgp": {
+        "upstreamsV4": "AS30058 FDCservers (251) + AS17433 Hytron (58) → GTT / Tata / HE / Cogent",
+        "upstreamsV6": "AS17433 Hytron (163) + AS30058 FDCservers (157) → NTT / HE",
+        "carrierNote": "非 Lumen (AS3356 仅 4 条)、非纯 PCCW (AS3491 仅 17 条)；v4 电信经 Cogent 绕美、移动经 Tata 绕日；v6 移动走 NTT → CMI 香港直连；1.1.1.1 香港本地直连。",
+        "congestion": "bbr / fq (rmem/wmem max 4 MiB)"
+      },
+      "ipQuality": {
+        "v4": {
+          "ipType": "原生 IP",
+          "usageType": "家宽 (IPinfo / ipregistry) · 机房 (ipapi / IP2L)",
+          "asn": "AS63150",
+          "org": "BAGE CLOUD LLC",
+          "riskLevel": "低风险",
+          "riskScore": "IP2L 3 / Scamalytics 9 / ipapi 0.39%",
+          "blacklist": "有效 423 · 正常 422 · 已标记 1 · 黑名单 0",
+          "smtp25": "阻断",
+          "unlocks": [
+            { "service": "YouTube", "status": "unlocked", "region": "HK", "method": "原生" },
+            { "service": "Netflix", "status": "unlocked", "region": "HK", "method": "DNS" },
+            { "service": "Disney+", "status": "unlocked", "region": "HK", "method": "DNS" },
+            { "service": "TikTok", "status": "unlocked", "region": "SG", "method": "DNS" },
+            { "service": "ChatGPT", "status": "unlocked", "region": "SG", "method": "DNS" },
+            { "service": "AmazonPV", "status": "unlocked", "region": "HK", "method": "原生" },
+            { "service": "Reddit", "status": "restricted", "region": "HK", "method": "原生" }
+          ]
+        },
+        "v6": {
+          "ipType": "原生 IP",
+          "usageType": "家宽 (IPinfo / ipregistry) · 机房 (ipapi / IP2L)",
+          "asn": "AS63150",
+          "org": "BAGE CLOUD LLC",
+          "riskLevel": "极低风险",
+          "riskScore": "IP2L 3 / Scamalytics 9 / ipapi 0.00%",
+          "smtp25": "阻断",
+          "unlocks": [
+            { "service": "YouTube", "status": "unlocked", "region": "HK", "method": "原生" },
+            { "service": "Netflix", "status": "unlocked", "region": "HK", "method": "DNS" },
+            { "service": "Disney+", "status": "unlocked", "region": "HK", "method": "DNS" },
+            { "service": "TikTok", "status": "unlocked", "region": "SG", "method": "DNS" },
+            { "service": "ChatGPT", "status": "unlocked", "region": "SG", "method": "DNS" },
+            { "service": "AmazonPV", "status": "blocked" },
+            { "service": "Reddit", "status": "restricted", "region": "HK", "method": "原生" }
+          ]
+        }
+      },
+      "routes": {
+        "v4": [
+          { "carrier": "ct", "label": "电信", "returnRoute": "Cogent → 163", "latencyMs": 320, "lossPercent": 14, "note": "绕美" },
+          { "carrier": "cu", "label": "联通", "returnRoute": "4837", "latencyMs": 444, "lossPercent": 4, "note": "晚高峰高延迟" },
+          { "carrier": "cm", "label": "移动", "returnRoute": "Tata → CMI", "latencyMs": 273, "lossPercent": 0, "note": "绕日本" }
+        ],
+        "v6": [
+          { "carrier": "ct", "label": "电信", "returnRoute": "NTT/Cogent → 163", "latencyMs": 243, "lossPercent": 0, "note": "广东参考" },
+          { "carrier": "cu", "label": "联通", "returnRoute": "NTT → 4837", "latencyMs": 175, "lossPercent": 56, "note": "晚高峰高丢包" },
+          { "carrier": "cm", "label": "移动", "returnRoute": "NTT → CMI", "latencyMs": 53, "lossPercent": 20, "note": "香港直连 (粤25/沪35/京36ms)" }
+        ],
+        "cernetSummary": "CERNET v4 / CERNET2 v6 零丢包各 28/31（HE / HGC / HKIX ~56–105ms）"
+      },
+      "speedTests": [
+        {
+          "id": "intl",
+          "family": "international",
+          "regionLabel": "国际方向",
+          "rows": [
+            { "label": "Apple IPv4", "downMbps": 938.0, "upMbps": 529.7, "retransmitPercent": 0, "downLatencyMs": 88, "upLatencyMs": 44 },
+            { "label": "Apple IPv6", "downMbps": 941.9, "upMbps": 312.1, "retransmitPercent": 0, "downLatencyMs": 44, "upLatencyMs": 36 }
+          ]
+        },
+        {
+          "id": "v4-gd",
+          "family": "v4",
+          "regionLabel": "广东",
+          "rows": [
+            { "label": "电信", "downMbps": 0.5, "upMbps": 24.9, "retransmitPercent": 15.12, "downLatencyMs": 340, "upLatencyMs": 772 },
+            { "label": "联通", "downMbps": 2.1, "upMbps": 0.0, "retransmitPercent": 2.76, "downLatencyMs": 1176, "upLatencyMs": 1184 },
+            { "label": "移动", "downMbps": 80.0, "upMbps": 0.1, "retransmitPercent": 0, "downLatencyMs": 216, "upLatencyMs": 650 }
+          ]
+        },
+        {
+          "id": "v4-sh",
+          "family": "v4",
+          "regionLabel": "上海",
+          "rows": [
+            { "label": "电信", "downMbps": 0.6, "upMbps": 1.4, "retransmitPercent": 14.16, "downLatencyMs": 316, "upLatencyMs": 756 },
+            { "label": "联通", "failed": true },
+            { "label": "移动", "downMbps": 0.6, "upMbps": 0.5, "retransmitPercent": 18.05, "downLatencyMs": 211, "upLatencyMs": 566 }
+          ]
+        },
+        {
+          "id": "v4-bj",
+          "family": "v4",
+          "regionLabel": "北京",
+          "rows": [
+            { "label": "电信", "downMbps": 10.2, "upMbps": 14.6, "retransmitPercent": 2.69, "downLatencyMs": 343, "upLatencyMs": 319 },
+            { "label": "联通", "failed": true },
+            { "label": "移动", "downMbps": 0.3, "upMbps": 0.0, "retransmitPercent": 22.82, "downLatencyMs": 879, "upLatencyMs": 1229 }
+          ]
+        },
+        {
+          "id": "v6-cn",
+          "family": "v6",
+          "regionLabel": "国内移动",
+          "rows": [
+            { "label": "深圳移动", "downMbps": 142.8, "upMbps": 73.1, "retransmitPercent": 13.37, "downLatencyMs": 271, "upLatencyMs": 1568 },
+            { "label": "重庆移动", "downMbps": 7.2, "upMbps": 1.0, "retransmitPercent": 14.85, "downLatencyMs": 65, "upLatencyMs": 173 }
+          ]
+        }
+      ],
+      "hardware": {
+        "hqScore": 18690,
+        "hqRank": "Top 1.6%",
+        "hqBreakdown": "CPU 9440 (3.3%) + 内存 7246 (2.1%) + 硬盘 2004 (5.9%)",
+        "cpuModel": "AMD EPYC 7663 (1C1T @ 2.0GHz)",
+        "sysbenchCpu": 2788.36,
+        "gb5Single": 671,
+        "gb5Multi": 649,
+        "gb5Url": "https://browser.geekbench.com/v5/cpu/24912944",
+        "memReadMBs": 36697.2,
+        "memWriteMBs": 17489.3,
+        "memLatencyNs": 195,
+        "memOvercommit": "气球回收 ✔ · KSM ✘",
+        "fio": {
+          "rnd4kQ1Read": "14.1 MB/s (3.6k IOPS)",
+          "rnd4kQ1Write": "21.9 MB/s (5.6k IOPS)",
+          "rnd4kQ32Read": "70.5 MB/s (18k IOPS)",
+          "rnd4kQ32Write": "58.3 MB/s (15k IOPS)",
+          "seq1mQ1Read": "1306 MB/s",
+          "seq1mQ1Write": "1305 MB/s",
+          "seq1mQ8Read": "2246 MB/s",
+          "seq1mQ8Write": "2283 MB/s"
+        }
+      },
+      "reports": {
+        "ipQuality": "https://Report.Check.Place/ip/21A9HE56O.svg",
+        "netQualityV4": "https://Report.Check.Place/net/3CSVQMLIT.svg",
+        "netQualityV6": "https://Report.Check.Place/net/4OQCJ3NMC.svg",
+        "tcpQuality": "https://tcpquality.ibsgss.uk/r/I5ZlUtJtwa",
+        "hardwareQuality": "https://Report.Check.Place/hardware/37WS5XYC2.svg",
+        "geekbench5": "https://browser.geekbench.com/v5/cpu/24912944",
+        "fullReport": "https://router-docs-sepia.vercel.app/bage-hk-quality-report.html"
+      }
+    }
+  }
+}
