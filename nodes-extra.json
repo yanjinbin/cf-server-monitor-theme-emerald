@@ -889,7 +889,8 @@
         "netQualityV6": "https://Report.Check.Place/net/19VHFSXU4.svg",
         "tcpQuality": "https://tcpquality.ibsgss.uk/r/ZMMzGBUjwR",
         "hardwareQuality": "https://Report.Check.Place/hardware/3AK0U5S18.svg",
-        "geekbench5": "https://browser.geekbench.com/v5/cpu/24916288"
+        "geekbench5": "https://browser.geekbench.com/v5/cpu/24916288",
+        "fullReport": "https://router-docs-sepia.vercel.app/v6vps-hk-quality-report.html"
       }
     }
   }
