@@ -32,8 +32,25 @@ const { pickSurfaceClass } = useBackgroundSurface()
 
 const nodeExtra = computed(() => nodeExtraStore.getExtraForNode(props.node))
 const isFlipped = ref(false)
+const copiedIp = ref<string | null>(null)
 const selectedSpeedFamily = ref<SpeedTestFamily>('international')
 const selectedSpeedGroupId = ref<string>('')
+
+const primaryIpQuality = computed(() =>
+  nodeExtra.value?.ipQuality?.v4 ?? nodeExtra.value?.ipQuality?.v6,
+)
+
+function copyIp(ip: string) {
+  const clean = ip.replace(/\s*\(.*\)$/, '').trim()
+  if (!clean)
+    return
+  navigator.clipboard?.writeText(clean).catch(() => {})
+  copiedIp.value = ip
+  setTimeout(() => {
+    if (copiedIp.value === ip)
+      copiedIp.value = null
+  }, 1500)
+}
 
 const availableSpeedFamilies = computed<SpeedTestFamily[]>(() => {
   const groups = nodeExtra.value?.speedTests ?? []
@@ -421,22 +438,22 @@ function openPingDialog() {
         </div>
         <!-- 扩展摘要：IP 素质 + 解锁徽章 -->
         <div
-          v-if="nodeExtra && (nodeExtra.ipQuality?.v4 || unlockedServices.length || nodeExtra.hardware?.hqRank)"
+          v-if="nodeExtra && (primaryIpQuality || unlockedServices.length || nodeExtra.hardware?.hqRank)"
           class="flex flex-wrap items-center gap-1 border-t border-muted-foreground/10 pt-2"
         >
           <Badge
-            v-if="nodeExtra.ipQuality?.v4?.ipType"
+            v-if="primaryIpQuality?.ipType"
             variant="outline"
             class="!text-[10px] rounded px-1.5 py-0 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
           >
-            {{ nodeExtra.ipQuality.v4.ipType }}
+            {{ primaryIpQuality.ipType }}
           </Badge>
           <Badge
-            v-if="nodeExtra.ipQuality?.v4?.riskLevel"
+            v-if="primaryIpQuality?.riskLevel"
             variant="outline"
             class="!text-[10px] rounded px-1.5 py-0 bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25"
           >
-            {{ nodeExtra.ipQuality.v4.riskLevel }}
+            {{ primaryIpQuality.riskLevel }}
           </Badge>
           <Badge
             v-for="item in unlockedServices.slice(0, 5)"
@@ -466,8 +483,49 @@ function openPingDialog() {
         </div>
       </div>
 
-      <!-- 背面：双栈回程 + 单线程测速 + 硬件摘要 -->
+      <!-- 背面：IP 地址 + 双栈回程 + 单线程测速 + 硬件摘要 -->
       <div v-else class="flex flex-col gap-2.5 text-[11px]">
+        <div
+          v-if="nodeExtra.ips?.v4 || nodeExtra.ips?.v6"
+          class="space-y-1 border-b border-muted-foreground/10 pb-2"
+          @click.stop
+        >
+          <button
+            v-if="nodeExtra.ips?.v4"
+            type="button"
+            class="flex w-full items-center justify-between gap-2 rounded bg-slate-500/5 px-2 py-1 text-left transition-colors hover:bg-slate-500/10"
+            title="点击复制 IPv4"
+            @click.stop="copyIp(nodeExtra.ips.v4)"
+          >
+            <span class="shrink-0 text-[10px] font-semibold uppercase text-muted-foreground">IPv4</span>
+            <span class="truncate font-mono text-[10.5px] text-foreground/90">{{ nodeExtra.ips.v4 }}</span>
+            <Icon
+              :icon="copiedIp === nodeExtra.ips.v4 ? 'tabler:check' : 'tabler:copy'"
+              width="12"
+              height="12"
+              class="shrink-0"
+              :class="copiedIp === nodeExtra.ips.v4 ? 'text-emerald-500' : 'text-muted-foreground'"
+            />
+          </button>
+          <button
+            v-if="nodeExtra.ips?.v6"
+            type="button"
+            class="flex w-full items-center justify-between gap-2 rounded bg-slate-500/5 px-2 py-1 text-left transition-colors hover:bg-slate-500/10"
+            title="点击复制 IPv6"
+            @click.stop="copyIp(nodeExtra.ips.v6)"
+          >
+            <span class="shrink-0 text-[10px] font-semibold uppercase text-muted-foreground">IPv6</span>
+            <span class="truncate font-mono text-[10.5px] text-foreground/90">{{ nodeExtra.ips.v6 }}</span>
+            <Icon
+              :icon="copiedIp === nodeExtra.ips.v6 ? 'tabler:check' : 'tabler:copy'"
+              width="12"
+              height="12"
+              class="shrink-0"
+              :class="copiedIp === nodeExtra.ips.v6 ? 'text-emerald-500' : 'text-muted-foreground'"
+            />
+          </button>
+        </div>
+
         <div v-if="nodeExtra.routes?.v4?.length || nodeExtra.routes?.v6?.length" class="space-y-1.5">
           <div
             v-for="family in (['v4', 'v6'] as const)"

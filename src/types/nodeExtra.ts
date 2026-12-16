@@ -93,6 +93,10 @@ export interface ExtraBadge {
 export interface NodeExtraData {
   updatedAt?: string
   summary?: string
+  ips?: {
+    v4?: string
+    v6?: string
+  }
   badges?: ExtraBadge[]
   bgp?: {
     upstreamsV4?: string

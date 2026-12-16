@@ -1,10 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16 12:45 CST",
+  "updatedAt": "2026-12-17 02:04 CST",
   "nodes": {
-    "bage-hk": {
+    "bb036d94-d46a-4206-8296-c2ab9e5b148a": {
       "updatedAt": "2026-12-15 23:56 CST",
       "summary": "双栈原生低风险家宽 IP · 国际单线程 ~940 Mbps · FDCservers + Hytron 混合 BGP · EPYC 7663 (Top 1.6%)",
+      "ips": {
+        "v4": "103.219.193.136",
+        "v6": "2a14:4900:2208:1fe::65c"
+      },
       "badges": [
         {
           "label": "原生IP",
@@ -358,9 +362,13 @@
         "fullReport": "https://router-docs-sepia.vercel.app/bage-hk-quality-report.html"
       }
     },
-    "vps.taxi": {
+    "a823e3d5-3343-4018-b9db-ea8f3a980f1e": {
       "updatedAt": "2026-12-16 12:45 CST",
       "summary": "美西洛杉矶三网顶级优化 (9929 + CMIN2) · 单线程跑满 240 Mbps (0%重传) · AI/Google 2–3ms 极速",
+      "ips": {
+        "v4": "217.216.188.217",
+        "v6": "2402:1920:fc:bc::2"
+      },
       "badges": [
         {
           "label": "9929+CMIN2",
@@ -695,341 +703,193 @@
         "fullReport": "https://router-docs-sepia.vercel.app/vps-taxi-quality-report.html"
       }
     },
-    "taxi": {
-      "updatedAt": "2026-12-16 12:45 CST",
-      "summary": "美西洛杉矶三网顶级优化 (9929 + CMIN2) · 单线程跑满 240 Mbps (0%重传) · AI/Google 2–3ms 极速",
+    "0f9b4b59-8ba2-471d-b970-ca3e9cd69733": {
+      "updatedAt": "2026-12-17 02:04 CST",
+      "summary": "香港纯 IPv6 全三网 CMIN2 (AS133033) · 深圳移动单线程 414 Mbps · 原生低风险解锁 YT/NF/D+ · HQ Top 0.4%",
+      "ips": {
+        "v6": "2404:3881:129:2007::1"
+      },
       "badges": [
         {
-          "label": "9929+CMIN2",
+          "label": "全三网CMIN2",
           "tone": "emerald"
         },
         {
-          "label": "V6 93/93零丢包",
+          "label": "原生IPv6",
           "tone": "emerald"
         },
         {
-          "label": "单线程240M",
+          "label": "移动 414M",
           "tone": "blue"
         },
         {
-          "label": "AI 2ms",
-          "tone": "blue"
+          "label": "原生YT/NF/D+",
+          "tone": "purple"
         }
       ],
       "bgp": {
-        "upstreamsV4": "AS149513 Vertex Connectivity LLC → CU 10099/9929 (电信/联通) + CMIN2 (移动)",
-        "upstreamsV6": "AS149513 Vertex Connectivity LLC → 全三网 CU 10099/9929 (93/93 零丢包)",
-        "carrierNote": "IPv4 电信/联通回程全走 10099→9929，移动回程全走 CMIN2（浙江移动 132ms 0% 丢包）；IPv6 三网回程全部走 10099→9929 且 93/93 零丢包；美西本土 ChatGPT/OpenAI/Claude/Google 仅 2–3ms。",
-        "congestion": "bbr / fq (rmem/wmem max 13.3 MB)"
+        "upstreamsV6": "AS133033 Dragon Network Int'l Co. Ltd → 全三网 CMIN2 (联通 CMIN2→4837)",
+        "carrierNote": "IPv6 移动全国几乎 0% 丢包（粤 17–41ms / 沪 36ms / 浙 45–55ms / 京 41ms），深圳移动单线程 413.9 Mbps、重庆移动 377.7 Mbps；联通走 CMIN2→4837 全国 0% 丢包（73–95ms）；电信走 CMIN2（粤 80ms）；IPv4 为共享 NAT 仅用于 SSH 入口。",
+        "congestion": "cubic / fq_codel (rmem/wmem max 4 MiB)"
       },
       "ipQuality": {
-        "v4": {
-          "ipType": "广播 IP (RIPE → US LA)",
-          "usageType": "机房 (IPinfo/ipregistry/IP2L/AbuseIPDB) · 家宽 (ipapi)",
-          "asn": "AS149513",
-          "org": "Vertex Connectivity LLC",
-          "riskLevel": "低风险 (IP2L 标高)",
-          "riskScore": "Scamalytics 0 / ipapi 0.00% / AbuseIPDB 0 / IP2L 99",
-          "blacklist": "有效 423 · 正常 397 · 已标记 25 · 黑名单 1",
-          "smtp25": "阻断",
-          "unlocks": [
-            {
-              "service": "ChatGPT",
-              "status": "unlocked",
-              "region": "US",
-              "method": "原生"
-            },
-            {
-              "service": "YouTube",
-              "status": "unlocked",
-              "region": "US",
-              "method": "原生"
-            },
-            {
-              "service": "TikTok",
-              "status": "unlocked",
-              "region": "US",
-              "method": "原生"
-            },
-            {
-              "service": "AmazonPV",
-              "status": "unlocked",
-              "region": "US",
-              "method": "原生"
-            },
-            {
-              "service": "Netflix",
-              "status": "originals",
-              "region": "US",
-              "method": "原生"
-            },
-            {
-              "service": "Disney+",
-              "status": "blocked"
-            },
-            {
-              "service": "Reddit",
-              "status": "blocked"
-            }
-          ]
-        },
         "v6": {
-          "ipType": "广播 IP (APNIC → US LA)",
-          "usageType": "机房 (IPinfo/ipregistry/AbuseIPDB) · 家宽 (ipapi/IP2L)",
-          "asn": "AS149513",
-          "org": "Vertex Connectivity LLC",
+          "ipType": "原生 IP",
+          "usageType": "机房 (IPinfo / ipregistry / ipapi / IP2L)",
+          "asn": "AS133033",
+          "org": "Dragon Network Int'l Co. Ltd",
           "riskLevel": "极低风险",
-          "riskScore": "IP2L 0 / Scamalytics 0 / ipapi 0.00% / AbuseIPDB 0",
+          "riskScore": "IP2L 3 / Scamalytics 0 / ipapi 0.00%",
           "smtp25": "阻断",
           "unlocks": [
             {
-              "service": "ChatGPT",
+              "service": "YouTube",
               "status": "unlocked",
-              "region": "US",
+              "region": "HK",
               "method": "原生"
             },
             {
               "service": "Netflix",
               "status": "unlocked",
-              "region": "US",
+              "region": "HK",
               "method": "原生"
             },
             {
               "service": "Disney+",
               "status": "unlocked",
-              "region": "US",
+              "region": "HK",
               "method": "原生"
             },
             {
-              "service": "YouTube",
+              "service": "ChatGPT",
               "status": "restricted",
-              "region": "CN",
-              "method": "送中"
+              "region": "HK",
+              "method": "仅APP"
             },
             {
               "service": "Reddit",
               "status": "restricted",
-              "region": "US",
+              "region": "HK",
               "method": "原生"
             },
             {
-              "service": "AmazonPV",
+              "service": "TikTok",
               "status": "blocked"
             },
             {
-              "service": "TikTok",
+              "service": "AmazonPV",
               "status": "blocked"
             }
           ]
         }
       },
       "routes": {
-        "v4": [
+        "v6": [
           {
             "carrier": "ct",
             "label": "电信",
-            "returnRoute": "10099 → 9929",
-            "latencyMs": 208,
-            "lossPercent": 0,
-            "note": "浙江 208ms · 广东 199ms"
+            "returnRoute": "CMIN2",
+            "latencyMs": 149,
+            "lossPercent": 12,
+            "note": "粤80 / 川105 / 沪276ms"
           },
           {
             "carrier": "cu",
             "label": "联通",
-            "returnRoute": "10099 → 9929",
-            "latencyMs": 163,
+            "returnRoute": "CMIN2 → 4837",
+            "latencyMs": 80,
             "lossPercent": 0,
-            "note": "上海 157ms · 北京 159ms"
+            "note": "全国几乎 0% 丢包 (73–95ms)"
           },
           {
             "carrier": "cm",
             "label": "移动",
             "returnRoute": "CMIN2",
-            "latencyMs": 132,
+            "latencyMs": 55,
             "lossPercent": 0,
-            "note": "上海 130ms · 浙江 132ms"
+            "note": "粤17–41 / 沪36 / 浙45–55 / 京41ms"
           }
         ],
-        "v6": [
-          {
-            "carrier": "ct",
-            "label": "电信",
-            "returnRoute": "10099 → 9929",
-            "latencyMs": 162,
-            "lossPercent": 0,
-            "note": "上海 140ms · 93/93零丢包"
-          },
-          {
-            "carrier": "cu",
-            "label": "联通",
-            "returnRoute": "10099 → 9929",
-            "latencyMs": 158,
-            "lossPercent": 0,
-            "note": "浙江 158ms · 北京 158ms"
-          },
-          {
-            "carrier": "cm",
-            "label": "移动",
-            "returnRoute": "10099 → 9929",
-            "latencyMs": 148,
-            "lossPercent": 0,
-            "note": "上海 133ms · 浙江 148ms"
-          }
-        ],
-        "cernetSummary": "CERNET v4 零丢包 30/31 (10099→9929, ~177–218ms) · CERNET2 v6 零丢包 22/31 (10099→9929)"
+        "cernetSummary": "CERNET v4 31/31 零丢包 (HKIX 49–97ms) · CERNET2 v6 29/31 零丢包"
       },
       "speedTests": [
-        {
-          "id": "intl",
-          "family": "international",
-          "regionLabel": "国际方向",
-          "rows": [
-            {
-              "label": "Apple IPv4",
-              "downMbps": 248.6,
-              "upMbps": 67.1,
-              "retransmitPercent": 0,
-              "downLatencyMs": 215,
-              "upLatencyMs": 209
-            },
-            {
-              "label": "Apple IPv6",
-              "downMbps": 237.5,
-              "upMbps": 63.8,
-              "retransmitPercent": 0,
-              "downLatencyMs": 181,
-              "upLatencyMs": 177
-            }
-          ]
-        },
-        {
-          "id": "v4-sh",
-          "family": "v4",
-          "regionLabel": "上海",
-          "rows": [
-            {
-              "label": "电信",
-              "downMbps": 140.4,
-              "upMbps": 14.2,
-              "retransmitPercent": 2.23,
-              "downLatencyMs": 191,
-              "upLatencyMs": 281
-            },
-            {
-              "label": "联通",
-              "downMbps": 230.8,
-              "upMbps": 115.4,
-              "retransmitPercent": 0,
-              "downLatencyMs": 179,
-              "upLatencyMs": 174
-            },
-            {
-              "label": "移动",
-              "downMbps": 240.0,
-              "upMbps": 201.3,
-              "retransmitPercent": 0,
-              "downLatencyMs": 156,
-              "upLatencyMs": 152
-            }
-          ]
-        },
-        {
-          "id": "v4-gd",
-          "family": "v4",
-          "regionLabel": "广东",
-          "rows": [
-            {
-              "label": "电信",
-              "downMbps": 133.8,
-              "upMbps": 9.6,
-              "retransmitPercent": 3.1,
-              "downLatencyMs": 196,
-              "upLatencyMs": 364
-            },
-            {
-              "label": "联通",
-              "downMbps": 221.3,
-              "upMbps": 4.9,
-              "retransmitPercent": 0,
-              "downLatencyMs": 202,
-              "upLatencyMs": 190
-            },
-            {
-              "label": "移动",
-              "downMbps": 219.8,
-              "upMbps": 181.8,
-              "retransmitPercent": 0,
-              "downLatencyMs": 213,
-              "upLatencyMs": 200
-            }
-          ]
-        },
-        {
-          "id": "v4-bj",
-          "family": "v4",
-          "regionLabel": "北京",
-          "rows": [
-            {
-              "label": "电信",
-              "downMbps": 125.8,
-              "upMbps": 7.8,
-              "retransmitPercent": 3.85,
-              "downLatencyMs": 220,
-              "upLatencyMs": 231
-            },
-            {
-              "label": "联通",
-              "downMbps": 238.8,
-              "upMbps": 5.4,
-              "retransmitPercent": 0,
-              "downLatencyMs": 165,
-              "upLatencyMs": 175
-            },
-            {
-              "label": "移动",
-              "downMbps": 237.3,
-              "upMbps": 213.3,
-              "retransmitPercent": 0,
-              "downLatencyMs": 163,
-              "upLatencyMs": 201
-            }
-          ]
-        },
         {
           "id": "v6-cn",
           "family": "v6",
           "regionLabel": "国内移动",
           "rows": [
             {
-              "label": "重庆移动",
-              "downMbps": 234.7,
-              "upMbps": 208.5,
-              "retransmitPercent": 0,
-              "downLatencyMs": 195,
-              "upLatencyMs": 179
+              "label": "深圳移动",
+              "downMbps": 413.9,
+              "upMbps": 118.3,
+              "retransmitPercent": 0.19,
+              "downLatencyMs": 87,
+              "upLatencyMs": 70
             },
             {
-              "label": "深圳移动",
-              "downMbps": 41.7,
-              "upMbps": 16.1,
+              "label": "重庆移动",
+              "downMbps": 377.7,
+              "upMbps": 309.4,
+              "retransmitPercent": 0.25,
+              "downLatencyMs": 80,
+              "upLatencyMs": 87
+            }
+          ]
+        },
+        {
+          "id": "intl",
+          "family": "international",
+          "regionLabel": "国际方向",
+          "rows": [
+            {
+              "label": "Apple IPv6",
+              "downMbps": 262.2,
+              "upMbps": 65.4,
               "retransmitPercent": 0,
-              "downLatencyMs": 178,
-              "upLatencyMs": 181
+              "downLatencyMs": 75,
+              "upLatencyMs": 91
+            },
+            {
+              "label": "Apple IPv4",
+              "downMbps": 145.4,
+              "upMbps": 75.2,
+              "retransmitPercent": 0,
+              "downLatencyMs": 105,
+              "upLatencyMs": 104
             }
           ]
         }
       ],
       "hardware": {
-        "cpuModel": "Intel Xeon Gold 6138 (1C1T @ 2.0GHz)",
-        "memOvercommit": "气球回收 ✘ · KSM ✘ (458MB RAM + 512MB Swap，小内存自动跳过 GB5/Fio)"
+        "hqScore": 12414,
+        "hqRank": "Top 0.4%",
+        "hqBreakdown": "CPU 6710 (1.3%) + 内存 4967 (0.7%) + 硬盘 737 (0.4%)",
+        "cpuModel": "Intel Xeon E5-2690 v2 (1C1T @ 3.0GHz)",
+        "sysbenchCpu": 799.4,
+        "gb5Single": 643,
+        "gb5Multi": 443,
+        "gb5Url": "https://browser.geekbench.com/v5/cpu/24916288",
+        "memReadMBs": 11478.6,
+        "memWriteMBs": 11240.9,
+        "memLatencyNs": 182,
+        "memOvercommit": "气球回收 ✔ · KSM ✘",
+        "fio": {
+          "rnd4kQ1Read": "20.0 MB/s (5.1k IOPS)",
+          "rnd4kQ1Write": "35.4 MB/s (9.1k IOPS)",
+          "rnd4kQ32Read": "186 MB/s (48k IOPS)",
+          "rnd4kQ32Write": "118 MB/s (30k IOPS)",
+          "seq1mQ1Read": "430 MB/s",
+          "seq1mQ1Write": "297 MB/s",
+          "seq1mQ8Read": "506 MB/s",
+          "seq1mQ8Write": "304 MB/s"
+        }
       },
       "reports": {
-        "ipQuality": "https://Report.Check.Place/ip/2GN1OZJN7.svg",
-        "netQualityV4": "https://Report.Check.Place/net/3HSEF4Z45.svg",
-        "netQualityV6": "https://Report.Check.Place/net/20Y8ZU051.svg",
-        "tcpQuality": "https://tcpquality.ibsgss.uk/r/x-sWktOQoR",
-        "hardwareQuality": "https://Report.Check.Place/hardware/14SKBX2KB.svg",
-        "fullReport": "https://router-docs-sepia.vercel.app/vps-taxi-quality-report.html"
+        "ipQuality": "https://Report.Check.Place/ip/2M06IQBC6.svg",
+        "netQualityV6": "https://Report.Check.Place/net/19VHFSXU4.svg",
+        "tcpQuality": "https://tcpquality.ibsgss.uk/r/ZMMzGBUjwR",
+        "hardwareQuality": "https://Report.Check.Place/hardware/3AK0U5S18.svg",
+        "geekbench5": "https://browser.geekbench.com/v5/cpu/24916288"
       }
     }
   }
