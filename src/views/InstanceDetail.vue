@@ -3,12 +3,14 @@ import type { CurrencyCode } from '@/utils/financeHelper'
 import { Icon } from '@iconify/vue'
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import NodeExtraDetail from '@/components/NodeExtraDetail.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CardX } from '@/components/ui/card-x'
 import { Empty } from '@/components/ui/empty'
 import { useBackgroundSurface } from '@/composables/useBackgroundSurface'
 import { useAppStore } from '@/stores/app'
+import { useNodeExtraStore } from '@/stores/nodeExtra'
 import { useNodesStore } from '@/stores/nodes'
 import { getApiAssetUrl } from '@/utils/api'
 import * as financeHelper from '@/utils/financeHelper'
@@ -44,6 +46,7 @@ const route = useRoute()
 const router = useRouter()
 
 const appStore = useAppStore()
+const nodeExtraStore = useNodeExtraStore()
 const { pickSurfaceClass } = useBackgroundSurface()
 const nodesStore = useNodesStore()
 const exchangeRates = ref(financeHelper.DEFAULT_EXCHANGE_RATES)
@@ -80,6 +83,7 @@ const formatBytesPerSecond = (bytes: number) => formatBytesPerSecondWithConfig(b
 const formatUptime = (seconds: number) => formatUptimeWithFormat(seconds, 'minute')
 
 const data = computed(() => nodesStore.nodes.find(node => node.uuid === route.params.id))
+const nodeExtra = computed(() => nodeExtraStore.getExtraForNode(data.value))
 
 interface InfoItem {
   label: string
@@ -348,7 +352,7 @@ const trafficProgressStyle = computed(() => ({
         </CardX>
       </div>
 
-      <div class="px-4 gap-4 grid grid-cols-1 lg:grid-cols-2">
+      <div class="px-4 gap-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
         <CardX
           title="硬件信息" size="small"
           class="group h-full border-none transition-all rounded-md"
@@ -456,6 +460,8 @@ const trafficProgressStyle = computed(() => ({
           </div>
         </CardX>
       </div>
+
+      <NodeExtraDetail v-if="nodeExtra" :extra="nodeExtra" />
 
       <LoadChart :uuid="data.uuid" class="px-4" />
       <PingChart :uuid="data.uuid" class="px-4" />

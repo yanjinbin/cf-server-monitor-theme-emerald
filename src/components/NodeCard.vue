@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { NodeData } from '@/stores/nodes'
+import type { SpeedTestFamily } from '@/types/nodeExtra'
 import { Icon } from '@iconify/vue'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { CardX } from '@/components/ui/card-x'
 import { DataTooltip } from '@/components/ui/data-tooltip'
@@ -9,6 +10,7 @@ import { ProgressThin } from '@/components/ui/progress-thin'
 import { useBackgroundSurface } from '@/composables/useBackgroundSurface'
 import { buildTopPingNetworks, useNodePingDisplay } from '@/composables/useNodePingDisplay'
 import { useAppStore } from '@/stores/app'
+import { useNodeExtraStore } from '@/stores/nodeExtra'
 import { useNodesStore } from '@/stores/nodes'
 import { getApiAssetUrl } from '@/utils/api'
 import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatDateTime, formatUptimeWithFormat, getStatus } from '@/utils/helper'
@@ -24,8 +26,87 @@ const emit = defineEmits<{
 }>()
 
 const appStore = useAppStore()
+const nodeExtraStore = useNodeExtraStore()
 const nodesStore = useNodesStore()
 const { pickSurfaceClass } = useBackgroundSurface()
+
+const nodeExtra = computed(() => nodeExtraStore.getExtraForNode(props.node))
+const isFlipped = ref(false)
+const selectedSpeedFamily = ref<SpeedTestFamily>('international')
+const selectedSpeedGroupId = ref<string>('')
+
+const availableSpeedFamilies = computed<SpeedTestFamily[]>(() => {
+  const groups = nodeExtra.value?.speedTests ?? []
+  const order: SpeedTestFamily[] = ['international', 'v4', 'v6']
+  return order.filter(family => groups.some(group => group.family === family))
+})
+
+watch(availableSpeedFamilies, (families) => {
+  if (families.length && !families.includes(selectedSpeedFamily.value))
+    selectedSpeedFamily.value = families[0]!
+}, { immediate: true })
+
+const familySpeedGroups = computed(() =>
+  (nodeExtra.value?.speedTests ?? []).filter(group => group.family === selectedSpeedFamily.value),
+)
+
+watch(familySpeedGroups, (groups) => {
+  if (groups.length && !groups.some(group => group.id === selectedSpeedGroupId.value))
+    selectedSpeedGroupId.value = groups[0]!.id
+}, { immediate: true })
+
+const currentSpeedGroup = computed(() =>
+  familySpeedGroups.value.find(group => group.id === selectedSpeedGroupId.value) ?? familySpeedGroups.value[0],
+)
+
+const unlockedServices = computed(() =>
+  (nodeExtra.value?.ipQuality?.v4?.unlocks ?? nodeExtra.value?.ipQuality?.v6?.unlocks ?? [])
+    .filter(item => item.status === 'unlocked'),
+)
+
+function toggleFlip() {
+  isFlipped.value = !isFlipped.value
+}
+
+function shortServiceLabel(service: string): string {
+  const map: Record<string, string> = {
+    'YouTube': 'YT',
+    'Netflix': 'NF',
+    'Disney+': 'D+',
+    'TikTok': 'TT',
+    'ChatGPT': 'GPT',
+    'AmazonPV': 'Prime',
+  }
+  return map[service] ?? service
+}
+
+function speedFamilyLabel(family: SpeedTestFamily): string {
+  if (family === 'international')
+    return '国际'
+  return family === 'v6' ? 'v6' : 'v4'
+}
+
+function routeLatencyClass(ms?: number | null): string {
+  if (ms === null || ms === undefined)
+    return 'text-muted-foreground'
+  if (ms <= 80)
+    return 'text-emerald-600 dark:text-emerald-400'
+  if (ms <= 200)
+    return 'text-amber-600 dark:text-amber-400'
+  return 'text-red-600 dark:text-red-400'
+}
+
+function speedValueClass(mbps?: number | null): string {
+  if (mbps === null || mbps === undefined)
+    return 'text-muted-foreground'
+  if (mbps >= 100)
+    return 'text-emerald-600 dark:text-emerald-400 font-semibold'
+  if (mbps >= 20)
+    return 'text-blue-600 dark:text-blue-400'
+  if (mbps >= 5)
+    return 'text-amber-600 dark:text-amber-400'
+  return 'text-red-600 dark:text-red-400'
+}
 
 const formatBytes = (bytes: number) => formatBytesWithConfig(bytes, appStore.byteDecimals)
 const formatBytesPerSecond = (bytes: number) => formatBytesPerSecondWithConfig(bytes, appStore.byteDecimals)
@@ -86,6 +167,18 @@ function openPingDialog() {
 
     <template #header-extra>
       <div class="flex gap-2 items-center">
+        <button
+          v-if="nodeExtra"
+          type="button"
+          class="inline-flex size-6 items-center justify-center rounded border border-muted-foreground/15 bg-slate-500/5 text-muted-foreground transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400"
+          :class="isFlipped && 'border-emerald-500/40 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'"
+          :aria-pressed="isFlipped"
+          :title="isFlipped ? '翻回资源监控' : '翻看线路与测速'"
+          :aria-label="isFlipped ? '翻回资源监控' : '翻看线路与测速'"
+          @click.stop="toggleFlip"
+        >
+          <Icon icon="tabler:arrows-exchange" :width="14" :height="14" />
+        </button>
         <img :src="getOSImage(props.node.os, props.node.source_index)" :alt="getOSName(props.node.os)" class="size-4">
         <img
           v-if="hasRegion(props.node.region)" :src="getApiAssetUrl(`flags/${getRegionCode(props.node.region).toLowerCase()}.svg`, props.node.source_index)"
@@ -95,7 +188,7 @@ function openPingDialog() {
     </template>
 
     <template #default>
-      <div class="flex flex-col gap-3">
+      <div v-if="!isFlipped || !nodeExtra" class="flex flex-col gap-3">
         <div class="gap-x-3 gap-y-1 grid grid-cols-2">
           <!-- CPU -->
           <div class="flex flex-col gap-1">
@@ -326,6 +419,43 @@ function openPingDialog() {
             </template>
           </div>
         </div>
+        <!-- 扩展摘要：IP 素质 + 解锁徽章 -->
+        <div
+          v-if="nodeExtra && (nodeExtra.ipQuality?.v4 || unlockedServices.length || nodeExtra.hardware?.hqRank)"
+          class="flex flex-wrap items-center gap-1 border-t border-muted-foreground/10 pt-2"
+        >
+          <Badge
+            v-if="nodeExtra.ipQuality?.v4?.ipType"
+            variant="outline"
+            class="!text-[10px] rounded px-1.5 py-0 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+          >
+            {{ nodeExtra.ipQuality.v4.ipType }}
+          </Badge>
+          <Badge
+            v-if="nodeExtra.ipQuality?.v4?.riskLevel"
+            variant="outline"
+            class="!text-[10px] rounded px-1.5 py-0 bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25"
+          >
+            {{ nodeExtra.ipQuality.v4.riskLevel }}
+          </Badge>
+          <Badge
+            v-for="item in unlockedServices.slice(0, 5)"
+            :key="item.service"
+            variant="outline"
+            class="!text-[10px] rounded px-1.5 py-0 bg-slate-500/5 text-foreground/80 border-muted-foreground/15"
+            :title="`${item.service}${item.region ? ` [${item.region}]` : ''}${item.method ? ` · ${item.method}` : ''}`"
+          >
+            {{ shortServiceLabel(item.service) }}
+          </Badge>
+          <Badge
+            v-if="nodeExtra.hardware?.hqRank"
+            variant="outline"
+            class="!text-[10px] rounded px-1.5 py-0 bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25"
+          >
+            HQ {{ nodeExtra.hardware.hqRank }}
+          </Badge>
+        </div>
+
         <div v-if="customTags.length > 0" class="flex shrink-0 flex-wrap gap-1 items-center">
           <Badge
             v-for="(tag, index) in customTags" :key="index" variant="outline"
@@ -333,6 +463,104 @@ function openPingDialog() {
           >
             {{ tag }}
           </Badge>
+        </div>
+      </div>
+
+      <!-- 背面：双栈回程 + 单线程测速 + 硬件摘要 -->
+      <div v-else class="flex flex-col gap-2.5 text-[11px]">
+        <div v-if="nodeExtra.routes?.v4?.length || nodeExtra.routes?.v6?.length" class="space-y-1.5">
+          <div
+            v-for="family in (['v4', 'v6'] as const)"
+            :key="family"
+          >
+            <template v-if="nodeExtra.routes?.[family]?.length">
+              <div class="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <span>{{ family.toUpperCase() }} 回程</span>
+                <span v-if="family === 'v4' && nodeExtra.bgp?.congestion" class="font-mono font-normal normal-case">{{ nodeExtra.bgp.congestion.split(' ')[0] }}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <div
+                  v-for="route in nodeExtra.routes[family]"
+                  :key="`${family}-${route.carrier}`"
+                  class="rounded bg-slate-500/5 px-1.5 py-1"
+                  :title="`${route.label || route.carrier} · ${route.returnRoute || '-'}${route.note ? ` (${route.note})` : ''}`"
+                >
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-muted-foreground">{{ route.label || route.carrier.toUpperCase() }}</span>
+                    <span class="font-mono" :class="routeLatencyClass(route.latencyMs)">
+                      {{ route.latencyMs != null ? `${route.latencyMs}ms` : '-' }}
+                    </span>
+                  </div>
+                  <div class="truncate font-mono text-[10px] text-foreground/85">
+                    {{ route.returnRoute || '-' }}
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div v-if="currentSpeedGroup" class="space-y-1.5 border-t border-muted-foreground/10 pt-2">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-medium text-muted-foreground">单线程测速</span>
+            <div class="flex items-center gap-1" @click.stop>
+              <button
+                v-for="family in availableSpeedFamilies"
+                :key="family"
+                type="button"
+                class="rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors"
+                :class="selectedSpeedFamily === family
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-slate-500/5 text-muted-foreground hover:text-foreground'"
+                @click.stop="selectedSpeedFamily = family"
+              >
+                {{ speedFamilyLabel(family) }}
+              </button>
+            </div>
+          </div>
+
+          <div v-if="familySpeedGroups.length > 1" class="flex flex-wrap gap-1" @click.stop>
+            <button
+              v-for="group in familySpeedGroups"
+              :key="group.id"
+              type="button"
+              class="rounded border px-1.5 py-0 text-[10px] transition-colors"
+              :class="currentSpeedGroup.id === group.id
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                : 'border-muted-foreground/15 text-muted-foreground hover:text-foreground'"
+              @click.stop="selectedSpeedGroupId = group.id"
+            >
+              {{ group.regionLabel }}
+            </button>
+          </div>
+
+          <div class="space-y-1">
+            <div
+              v-for="row in currentSpeedGroup.rows"
+              :key="row.label"
+              class="flex items-center justify-between gap-2 rounded bg-slate-500/5 px-2 py-1 font-mono text-[10.5px]"
+            >
+              <span class="font-sans text-muted-foreground">{{ row.label }}</span>
+              <span v-if="row.failed" class="text-red-600 dark:text-red-400">failed</span>
+              <div v-else class="flex items-center gap-2">
+                <span :class="speedValueClass(row.downMbps)">↓ {{ row.downMbps != null ? `${row.downMbps.toFixed(1)}M` : '-' }}</span>
+                <span class="text-muted-foreground">↑ {{ row.upMbps != null ? `${row.upMbps.toFixed(1)}M` : '-' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          v-if="nodeExtra.hardware"
+          class="flex items-center justify-between gap-2 border-t border-muted-foreground/10 pt-2 text-[10.5px] text-muted-foreground"
+        >
+          <span>
+            HQ <strong class="font-mono text-foreground">{{ nodeExtra.hardware.hqScore ?? '-' }}</strong>
+            <template v-if="nodeExtra.hardware.hqRank"> ({{ nodeExtra.hardware.hqRank }})</template>
+          </span>
+          <span v-if="nodeExtra.hardware.gb5Single != null" class="font-mono">
+            GB5 {{ nodeExtra.hardware.gb5Single }}/{{ nodeExtra.hardware.gb5Multi ?? '-' }}
+          </span>
         </div>
       </div>
     </template>

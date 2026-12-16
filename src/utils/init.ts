@@ -1,5 +1,6 @@
 import type { NodeStatus } from '@/utils/rpc'
 import { useAppStore } from '@/stores/app'
+import { useNodeExtraStore } from '@/stores/nodeExtra'
 import { useNodesStore } from '@/stores/nodes'
 import {
   adaptServer,
@@ -53,6 +54,7 @@ const LIVE_UPDATE_INTERVAL_MS = 1000
 
 class InitManager {
   private appStore = useAppStore()
+  private nodeExtraStore = useNodeExtraStore()
   private nodesStore = useNodesStore()
   private sockets: WebSocket[] = []
   private reconnectTimers = new Map<number, ReturnType<typeof setTimeout>>()
@@ -94,6 +96,7 @@ class InitManager {
       }
 
       this.appStore.publicSettings = await getSharedApi().getPublicSettings()
+      void this.nodeExtraStore.loadExtraData(this.appStore.extraDataUrl)
       this.appStore.updateLoginState(configs.some(item => item.authorization))
       const latencyWindow = configs[0]?.latency_window
       this.nodesStore.configurePingHistory({

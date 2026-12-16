@@ -254,6 +254,7 @@ export interface ThemeSettings {
   darkBackgroundUrl: string
   backgroundBlur: number
   backgroundOverlay: number
+  extraDataUrl: string
 }
 
 export interface PublicSettings {
@@ -386,6 +387,7 @@ const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   darkBackgroundUrl: '',
   backgroundBlur: 0,
   backgroundOverlay: 0,
+  extraDataUrl: '',
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -464,6 +466,7 @@ export function adaptThemeOptions(value: unknown): ThemeSettings {
     darkBackgroundUrl: themeString(options.darkBackgroundUrl, DEFAULT_THEME_SETTINGS.darkBackgroundUrl),
     backgroundBlur: themeNumber(options.backgroundBlur, DEFAULT_THEME_SETTINGS.backgroundBlur, 0, 100),
     backgroundOverlay: themeNumber(options.backgroundOverlay, DEFAULT_THEME_SETTINGS.backgroundOverlay, -100, 100),
+    extraDataUrl: themeString(options.extraDataUrl, DEFAULT_THEME_SETTINGS.extraDataUrl),
   }
 }
 

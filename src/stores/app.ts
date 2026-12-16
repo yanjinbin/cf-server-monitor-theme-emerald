@@ -182,6 +182,10 @@ const useAppStore = defineStore('app', () => {
     return publicSettings.value?.themeSettings.backgroundOverlay ?? 0
   })
 
+  const extraDataUrl = computed<string>(() => {
+    return publicSettings.value?.themeSettings.extraDataUrl ?? ''
+  })
+
   // 当 publicSettings 加载后，如果 localStorage 没有保存过视图模式或值为非法值，使用默认值
   watch(publicSettings, (settings) => {
     if (settings && !isValidViewMode(storedViewMode.value)) {
@@ -297,6 +301,7 @@ const useAppStore = defineStore('app', () => {
     currentBackgroundUrl,
     backgroundBlur,
     backgroundOverlay,
+    extraDataUrl,
     isLoggedIn,
     showPrice,
     canViewPrice,
