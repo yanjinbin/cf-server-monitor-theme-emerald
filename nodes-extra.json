@@ -904,6 +904,61 @@
         "geekbench5": "https://browser.geekbench.com/v5/cpu/24916288",
         "fullReport": "https://router-docs-sepia.vercel.app/v6vps-hk-quality-report.html"
       }
+    },
+    "0f6c8e85-5502-4c51-842c-4a772b8ef70c": {
+      "updatedAt": "2026-12-17 11:00 CST",
+      "summary": "香港 V6 Micro 2号机 · 纯 IPv6 500Mbps · 1TB/月",
+      "ips": {
+        "v6": "2404:3881:116:200c::1"
+      },
+      "proxy": {
+        "inbound": "v6_only",
+        "outbound": "prefer_ipv6"
+      },
+      "badges": [
+        {
+          "label": "香港2号机",
+          "tone": "emerald"
+        },
+        {
+          "label": "原生IPv6",
+          "tone": "emerald"
+        },
+        {
+          "label": "500M / 1TB",
+          "tone": "blue"
+        }
+      ]
     }
-  }
+  },
+  "subscriptions": [
+    {
+      "id": "sakuracat",
+      "name": "SakuraCat",
+      "type": "traffic_pack",
+      "note": "永久有效流量包"
+    },
+    {
+      "id": "liangxinyun",
+      "name": "良心云机场",
+      "type": "expiring",
+      "expiresAt": "2027-09-04T23:59:59+08:00",
+      "expiresLabel": "2027/09/04"
+    },
+    {
+      "id": "peiqian",
+      "name": "赔钱机场",
+      "plan": "中瓶可乐",
+      "type": "expiring",
+      "expiresAt": "2028-12-24T00:07:00+08:00",
+      "expiresLabel": "2028/12/24 00:07"
+    },
+    {
+      "id": "yushe",
+      "name": "渔舍机场",
+      "type": "expiring",
+      "expiresAt": "2027-04-19T23:59:59+08:00",
+      "expiresLabel": "2027/04/19"
+    }
+  ]
 }
