@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useBackgroundSurface } from '@/composables/useBackgroundSurface'
 import { useAppStore } from '@/stores/app'
 import { useNodesStore } from '@/stores/nodes'
+import { useSubscriptionsStore } from '@/stores/subscriptions'
 import { isNodeInGroup, parseNodeGroups } from '@/utils/groupHelper'
 import { isRegionMatch } from '@/utils/regionHelper'
 
@@ -31,6 +32,7 @@ const nodeItemStaggerLimit = 12
 const appStore = useAppStore()
 const { pickSurfaceClass } = useBackgroundSurface()
 const nodesStore = useNodesStore()
+const subscriptionsStore = useSubscriptionsStore()
 const router = useRouter()
 
 onActivated(() => {
@@ -123,6 +125,12 @@ const pingDialogOpen = computed({
     if (!open)
       selectedPingNodeUuid.value = null
   },
+})
+
+const showInlineSubscriptions = computed(() => {
+  return subscriptionsStore.items.length > 0
+    && appStore.nodeSelectedGroup === 'all'
+    && !debouncedSearchText.value.trim()
 })
 
 function handleNodeClick(node: typeof nodesStore.nodes[number]) {
@@ -241,6 +249,14 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
               >
                 <NodeCard :node="node" @click="handleNodeClick(node)" @ping-click="handlePingClick" />
               </div>
+              <div
+                v-if="showInlineSubscriptions"
+                key="__subscriptions__"
+                class="min-w-0"
+                :style="getNodeItemTransitionStyle(nodeList.length)"
+              >
+                <SubscriptionCards variant="card" />
+              </div>
             </TransitionGroup>
             <NodeList
               v-else-if="nodeList.length !== 0 && appStore.nodeViewMode === 'list'"
@@ -256,7 +272,7 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
         </Tabs>
       </div>
 
-      <SubscriptionCards />
+      <SubscriptionCards v-if="appStore.nodeViewMode === 'list' && showInlineSubscriptions" variant="strip" />
     </div>
 
     <Dialog v-model:open="pingDialogOpen">
