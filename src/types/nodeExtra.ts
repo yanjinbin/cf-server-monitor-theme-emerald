@@ -1,4 +1,11 @@
 export type UnlockStatus = 'unlocked' | 'restricted' | 'blocked' | 'unknown'
+export type ProxyInboundMode = 'dual' | 'v4_only' | 'v6_only'
+export type ProxyOutboundStrategy = 'prefer_ipv4' | 'ipv4_only' | 'prefer_ipv6' | 'ipv6_only'
+
+export interface ProxyStackConfig {
+  inbound?: ProxyInboundMode
+  outbound?: ProxyOutboundStrategy
+}
 
 export interface UnlockItem {
   service: string
@@ -97,6 +104,7 @@ export interface NodeExtraData {
     v4?: string
     v6?: string
   }
+  proxy?: ProxyStackConfig
   badges?: ExtraBadge[]
   bgp?: {
     upstreamsV4?: string

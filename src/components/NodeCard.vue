@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { NodeData } from '@/stores/nodes'
-import type { SpeedTestFamily } from '@/types/nodeExtra'
+import type { ProxyInboundMode, ProxyOutboundStrategy, SpeedTestFamily } from '@/types/nodeExtra'
 import { Icon } from '@iconify/vue'
 import { computed, ref, watch } from 'vue'
 import { Badge } from '@/components/ui/badge'
@@ -155,6 +155,19 @@ const {
   lossPanelTooltip,
 } = useNodePingDisplay(props.node.uuid)
 const topPingNetworks = computed(() => buildTopPingNetworks(props.node.ping))
+
+const PROXY_INBOUND_LABELS: Record<ProxyInboundMode, string> = {
+  dual: '双栈 v4/v6',
+  v4_only: '纯 IPv4',
+  v6_only: '纯 IPv6',
+}
+
+const PROXY_OUTBOUND_LABELS: Record<ProxyOutboundStrategy, string> = {
+  prefer_ipv4: 'IPv4 优先',
+  ipv4_only: '仅 IPv4',
+  prefer_ipv6: 'IPv6 优先',
+  ipv6_only: '仅 IPv6',
+}
 
 function openPingDialog() {
   emit('pingClick', props.node)
@@ -524,6 +537,28 @@ function openPingDialog() {
               :class="copiedIp === nodeExtra.ips.v6 ? 'text-emerald-500' : 'text-muted-foreground'"
             />
           </button>
+        </div>
+
+        <div
+          v-if="nodeExtra.proxy?.inbound || nodeExtra.proxy?.outbound"
+          class="grid grid-cols-2 gap-1.5 border-b border-muted-foreground/10 pb-2"
+        >
+          <div
+            v-if="nodeExtra.proxy.inbound"
+            class="flex items-center justify-between gap-1 rounded bg-slate-500/5 px-2 py-1"
+            :title="`入站策略: ${nodeExtra.proxy.inbound}`"
+          >
+            <span class="text-[10px] font-semibold text-muted-foreground">入站</span>
+            <span class="font-mono text-[10.5px] text-foreground/90">{{ PROXY_INBOUND_LABELS[nodeExtra.proxy.inbound] }}</span>
+          </div>
+          <div
+            v-if="nodeExtra.proxy.outbound"
+            class="flex items-center justify-between gap-1 rounded bg-slate-500/5 px-2 py-1"
+            :title="`出站策略: ${nodeExtra.proxy.outbound}`"
+          >
+            <span class="text-[10px] font-semibold text-muted-foreground">出站</span>
+            <span class="font-mono text-[10.5px] text-emerald-600 dark:text-emerald-400">{{ PROXY_OUTBOUND_LABELS[nodeExtra.proxy.outbound] }}</span>
+          </div>
         </div>
 
         <div v-if="nodeExtra.routes?.v4?.length || nodeExtra.routes?.v6?.length" class="space-y-1.5">
