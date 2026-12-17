@@ -941,6 +941,7 @@
     {
       "id": "liangxinyun",
       "name": "良心云机场",
+      "quota": "1000GB/月",
       "type": "expiring",
       "expiresAt": "2027-09-04T23:59:59+08:00",
       "expiresLabel": "2027/09/04"
@@ -949,6 +950,7 @@
       "id": "peiqian",
       "name": "赔钱机场",
       "plan": "中瓶可乐",
+      "quota": "500GB/月",
       "type": "expiring",
       "expiresAt": "2028-12-24T00:07:00+08:00",
       "expiresLabel": "2028/12/24 00:07"
@@ -956,6 +958,7 @@
     {
       "id": "yushe",
       "name": "渔舍机场",
+      "quota": "168GB/月",
       "type": "expiring",
       "expiresAt": "2027-04-19T23:59:59+08:00",
       "expiresLabel": "2027/04/19"
