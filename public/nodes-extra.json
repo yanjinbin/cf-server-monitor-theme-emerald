@@ -941,7 +941,7 @@
     {
       "id": "liangxinyun",
       "name": "良心云机场",
-      "quota": "1TB/月",
+      "quota": "1000GB/月",
       "type": "expiring",
       "expiresAt": "2027-09-04T23:59:59+08:00",
       "expiresLabel": "2027/09/04"
