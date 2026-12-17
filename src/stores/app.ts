@@ -1,6 +1,6 @@
 import type { EarthViewMode, NodeViewMode, PublicSettings, ThemeMode } from '@/utils/api'
 import type { ByteDecimalsConfig } from '@/utils/helper'
-import { usePreferredDark, useStorageAsync } from '@vueuse/core'
+import { useStorageAsync } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
@@ -194,8 +194,13 @@ const useAppStore = defineStore('app', () => {
     }
   }, { immediate: true })
 
-  // 使用 VueUse 的 usePreferredDark 检测系统主题偏好
-  const prefersDark = usePreferredDark()
+  // 自动模式按访客本地时间切换：06:00–18:00 浅色，18:00–06:00 深色（每分钟刷新一次）
+  const localHour = ref<number>(new Date().getHours())
+  if (typeof window !== 'undefined') {
+    window.setInterval(() => {
+      localHour.value = new Date().getHours()
+    }, 60_000)
+  }
 
   // 校验存储的主题模式；非法值时清除，回退到默认主题模式
   watch(storedThemeMode, (mode) => {
@@ -220,7 +225,7 @@ const useAppStore = defineStore('app', () => {
   // 计算当前是否为暗色模式
   const isDark = computed(() => {
     if (themeMode.value === 'auto') {
-      return prefersDark.value
+      return localHour.value < 6 || localHour.value >= 18
     }
     return themeMode.value === 'dark'
   })
