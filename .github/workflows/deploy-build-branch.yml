@@ -42,7 +42,11 @@ jobs:
           fi
 
           cd /tmp/build-branch
+          prev_commits=$(git log -n 2 --pretty=format:%H 2>/dev/null || true)
           git rm -r --ignore-unmatch .
+          for c in $prev_commits; do
+            git checkout "$c" -- assets 2>/dev/null || true
+          done
           cp -r /tmp/dist-build/. .
 
           git add -A
