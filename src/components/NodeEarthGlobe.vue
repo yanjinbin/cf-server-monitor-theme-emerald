@@ -226,7 +226,7 @@ function applyThemeAppearance(isDark: boolean) {
   const atmoMat = atmosphereMesh.material as THREE.ShaderMaterial
 
   if (isDark) {
-    // 真实 4：卫星夜景城市灯光 + 翡翠大气层
+    // 深色模式：v2 C 同款卫星夜景城市灯光
     earthMat.map = texNight
     earthMat.emissiveMap = texNight
     earthMat.emissive.setHex(0xFFD28A)
@@ -236,16 +236,17 @@ function applyThemeAppearance(isDark: boolean) {
     earthMat.specular.setHex(0x224444)
     earthMat.shininess = 10
 
-    cloudMat.opacity = 0.22
+    cloudMat.opacity = 0.16
     ambientLight.color.setHex(0x99CCFF)
     ambientLight.intensity = 1.65
     dirLight.intensity = 0.8
 
-    atmoMat.uniforms.glowColor!.value.setHex(0x10B981)
-    atmoMat.uniforms.intensity!.value = 0.9
+    atmosphereMesh.visible = true
+    atmoMat.uniforms.glowColor!.value.setHex(0x34D399)
+    atmoMat.uniforms.intensity!.value = 0.58
   }
   else {
-    // 真实 3：高清明亮自然地貌 + 海洋镜面高光 + 3D 云层
+    // 浅色模式：真实 3 高清明亮自然地貌 + 海洋镜面高光（去掉绿色外圈光晕）
     earthMat.map = texDay
     earthMat.emissiveMap = null
     earthMat.emissive.setHex(0x000000)
@@ -255,14 +256,13 @@ function applyThemeAppearance(isDark: boolean) {
     earthMat.specular.setHex(0x93C5FD)
     earthMat.shininess = 24
 
-    cloudMat.opacity = 0.38
+    cloudMat.opacity = 0.34
     ambientLight.color.setHex(0xFFFFFF)
-    ambientLight.intensity = 1.4
+    ambientLight.intensity = 1.45
     dirLight.color.setHex(0xFFFDF5)
     dirLight.intensity = 1.65
 
-    atmoMat.uniforms.glowColor!.value.setHex(0x34D399)
-    atmoMat.uniforms.intensity!.value = 0.62
+    atmosphereMesh.visible = false
   }
 
   earthMat.needsUpdate = true
