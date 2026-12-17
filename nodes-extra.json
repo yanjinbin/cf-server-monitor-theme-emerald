@@ -413,13 +413,35 @@
           "smtp25": "阻断",
           "unlocks": [
             {
-              "service": "ChatGPT",
+              "service": "Gemini",
               "status": "unlocked",
               "region": "US",
               "method": "原生"
             },
             {
-              "service": "YouTube",
+              "service": "Claude",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
+            },
+            {
+              "service": "OpenAI",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
+            },
+            {
+              "service": "Netflix",
+              "status": "originals",
+              "region": "US",
+              "method": "原生"
+            },
+            {
+              "service": "Disney+",
+              "status": "blocked"
+            },
+            {
+              "service": "HBO",
               "status": "unlocked",
               "region": "US",
               "method": "原生"
@@ -437,16 +459,6 @@
               "method": "原生"
             },
             {
-              "service": "Netflix",
-              "status": "originals",
-              "region": "US",
-              "method": "原生"
-            },
-            {
-              "service": "Disney+",
-              "status": "blocked"
-            },
-            {
               "service": "Reddit",
               "status": "blocked"
             }
@@ -462,7 +474,19 @@
           "smtp25": "阻断",
           "unlocks": [
             {
-              "service": "ChatGPT",
+              "service": "Gemini",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
+            },
+            {
+              "service": "Claude",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
+            },
+            {
+              "service": "OpenAI",
               "status": "unlocked",
               "region": "US",
               "method": "原生"
@@ -480,10 +504,10 @@
               "method": "原生"
             },
             {
-              "service": "YouTube",
-              "status": "restricted",
-              "region": "CN",
-              "method": "送中"
+              "service": "HBO",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
             },
             {
               "service": "Reddit",
@@ -755,10 +779,20 @@
           "smtp25": "阻断",
           "unlocks": [
             {
-              "service": "YouTube",
+              "service": "Gemini",
               "status": "unlocked",
               "region": "HK",
               "method": "原生"
+            },
+            {
+              "service": "Claude",
+              "status": "blocked"
+            },
+            {
+              "service": "OpenAI",
+              "status": "restricted",
+              "region": "HK",
+              "method": "仅APP"
             },
             {
               "service": "Netflix",
@@ -773,10 +807,10 @@
               "method": "原生"
             },
             {
-              "service": "ChatGPT",
-              "status": "restricted",
+              "service": "HBO",
+              "status": "unlocked",
               "region": "HK",
-              "method": "仅APP"
+              "method": "原生"
             },
             {
               "service": "Reddit",
@@ -949,10 +983,20 @@
           "smtp25": "阻断",
           "unlocks": [
             {
-              "service": "YouTube",
+              "service": "Gemini",
               "status": "unlocked",
               "region": "HK",
               "method": "原生"
+            },
+            {
+              "service": "Claude",
+              "status": "blocked"
+            },
+            {
+              "service": "OpenAI",
+              "status": "restricted",
+              "region": "HK",
+              "method": "仅APP"
             },
             {
               "service": "Netflix",
@@ -967,10 +1011,10 @@
               "method": "原生"
             },
             {
-              "service": "ChatGPT",
-              "status": "restricted",
+              "service": "HBO",
+              "status": "unlocked",
               "region": "HK",
-              "method": "仅APP"
+              "method": "原生"
             },
             {
               "service": "Reddit",
