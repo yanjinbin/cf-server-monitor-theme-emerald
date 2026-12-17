@@ -2,6 +2,7 @@ import type { NodeStatus } from '@/utils/rpc'
 import { useAppStore } from '@/stores/app'
 import { useNodeExtraStore } from '@/stores/nodeExtra'
 import { useNodesStore } from '@/stores/nodes'
+import { useSubscriptionsStore } from '@/stores/subscriptions'
 import {
   adaptServer,
   buildAdminUrl,
@@ -56,6 +57,7 @@ class InitManager {
   private appStore = useAppStore()
   private nodeExtraStore = useNodeExtraStore()
   private nodesStore = useNodesStore()
+  private subscriptionsStore = useSubscriptionsStore()
   private sockets: WebSocket[] = []
   private reconnectTimers = new Map<number, ReturnType<typeof setTimeout>>()
   private reconnectAttempts = new Map<number, number>()
@@ -97,6 +99,7 @@ class InitManager {
 
       this.appStore.publicSettings = await getSharedApi().getPublicSettings()
       void this.nodeExtraStore.loadExtraData(this.appStore.extraDataUrl)
+      void this.subscriptionsStore.loadLiveSubscriptions()
       this.appStore.updateLoginState(configs.some(item => item.authorization))
       const latencyWindow = configs[0]?.latency_window
       this.nodesStore.configurePingHistory({

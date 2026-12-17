@@ -1,5 +1,5 @@
 import type { NodeData } from '@/stores/nodes'
-import type { NodeExtraData, NodeExtraPayload } from '@/types/nodeExtra'
+import type { NodeExtraData, NodeExtraPayload, StaticSubscriptionItem } from '@/types/nodeExtra'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { publicAsset } from '@/utils/publicAsset'
@@ -27,8 +27,35 @@ function normalizePayload(raw: unknown): Record<string, NodeExtraData> {
   return normalized
 }
 
+function normalizeSubscriptions(raw: unknown): StaticSubscriptionItem[] {
+  if (!isRecord(raw) || !Array.isArray(raw.subscriptions))
+    return []
+
+  const items: StaticSubscriptionItem[] = []
+  for (const entry of raw.subscriptions) {
+    if (!isRecord(entry))
+      continue
+    const id = typeof entry.id === 'string' ? entry.id.trim() : ''
+    const name = typeof entry.name === 'string' ? entry.name.trim() : ''
+    const type = entry.type === 'traffic_pack' || entry.type === 'expiring' ? entry.type : null
+    if (!id || !name || !type)
+      continue
+    items.push({
+      id,
+      name,
+      type,
+      plan: typeof entry.plan === 'string' && entry.plan.trim() ? entry.plan.trim() : undefined,
+      expiresAt: typeof entry.expiresAt === 'string' && entry.expiresAt.trim() ? entry.expiresAt.trim() : undefined,
+      expiresLabel: typeof entry.expiresLabel === 'string' && entry.expiresLabel.trim() ? entry.expiresLabel.trim() : undefined,
+      note: typeof entry.note === 'string' && entry.note.trim() ? entry.note.trim() : undefined,
+    })
+  }
+  return items
+}
+
 export const useNodeExtraStore = defineStore('nodeExtra', () => {
   const extraMap = ref<Record<string, NodeExtraData>>({})
+  const staticSubscriptions = ref<StaticSubscriptionItem[]>([])
   const loaded = ref<boolean>(false)
   const sourceUrl = ref<string>('')
   const updatedAt = ref<string>('')
@@ -37,6 +64,7 @@ export const useNodeExtraStore = defineStore('nodeExtra', () => {
     const trimmed = (configuredUrl ?? '').trim()
     if (trimmed === 'none' || trimmed === 'off' || trimmed === 'false') {
       extraMap.value = {}
+      staticSubscriptions.value = []
       loaded.value = true
       sourceUrl.value = ''
       return
@@ -49,15 +77,18 @@ export const useNodeExtraStore = defineStore('nodeExtra', () => {
       const response = await fetch(targetUrl, { cache: 'no-cache' })
       if (!response.ok) {
         extraMap.value = {}
+        staticSubscriptions.value = []
         loaded.value = true
         return
       }
       const data = (await response.json()) as NodeExtraPayload
       extraMap.value = normalizePayload(data)
+      staticSubscriptions.value = normalizeSubscriptions(data)
       updatedAt.value = typeof data?.updatedAt === 'string' ? data.updatedAt : ''
     }
     catch {
       extraMap.value = {}
+      staticSubscriptions.value = []
     }
     finally {
       loaded.value = true
@@ -84,6 +115,7 @@ export const useNodeExtraStore = defineStore('nodeExtra', () => {
 
   return {
     extraMap,
+    staticSubscriptions,
     loaded,
     sourceUrl,
     updatedAt,

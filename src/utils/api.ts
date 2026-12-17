@@ -1293,6 +1293,70 @@ export async function fetchPingHistory(uuid: string, hours = 1): Promise<{
   }
 }
 
+export interface SubscriptionLiveItem {
+  id: string
+  name: string
+  plan?: string
+  type: 'traffic_pack' | 'expiring'
+  ok: boolean
+  upload?: number
+  download?: number
+  used?: number
+  total?: number
+  remaining?: number
+  expire?: number | null
+  cached?: boolean
+  stale?: boolean
+  error?: string
+  updatedAt?: string
+}
+
+interface RawSubscriptionsResponse {
+  items?: unknown[]
+  updatedAt?: string
+}
+
+export async function fetchSubscriptions(): Promise<SubscriptionLiveItem[]> {
+  try {
+    const data = await request<RawSubscriptionsResponse>('/api/subscriptions', 0)
+    if (!data || !Array.isArray(data.items))
+      return []
+
+    const results: SubscriptionLiveItem[] = []
+    for (const raw of data.items) {
+      if (!raw || typeof raw !== 'object')
+        continue
+      const item = raw as Record<string, unknown>
+      const id = typeof item.id === 'string' ? item.id.trim() : ''
+      const name = typeof item.name === 'string' ? item.name.trim() : ''
+      if (!id || !name)
+        continue
+      const type = item.type === 'expiring' ? 'expiring' : 'traffic_pack'
+      results.push({
+        id,
+        name,
+        plan: typeof item.plan === 'string' && item.plan.trim() ? item.plan.trim() : undefined,
+        type,
+        ok: Boolean(item.ok),
+        upload: typeof item.upload === 'number' ? item.upload : undefined,
+        download: typeof item.download === 'number' ? item.download : undefined,
+        used: typeof item.used === 'number' ? item.used : undefined,
+        total: typeof item.total === 'number' ? item.total : undefined,
+        remaining: typeof item.remaining === 'number' ? item.remaining : undefined,
+        expire: typeof item.expire === 'number' ? item.expire : null,
+        cached: typeof item.cached === 'boolean' ? item.cached : undefined,
+        stale: typeof item.stale === 'boolean' ? item.stale : undefined,
+        error: typeof item.error === 'string' ? item.error : undefined,
+        updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : undefined,
+      })
+    }
+    return results
+  }
+  catch {
+    return []
+  }
+}
+
 export async function fetchServer(uuid: string): Promise<CfServer> {
   const source = getServerSource(uuid)
   return request<CfServer>(`/api/server?id=${encodeURIComponent(source.serverId)}`, source.apiIndex)

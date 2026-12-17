@@ -126,8 +126,21 @@ export interface NodeExtraData {
   reports?: ReportLinks
 }
 
+export type SubscriptionKind = 'traffic_pack' | 'expiring'
+
+export interface StaticSubscriptionItem {
+  id: string
+  name: string
+  plan?: string
+  type: SubscriptionKind
+  expiresAt?: string
+  expiresLabel?: string
+  note?: string
+}
+
 export interface NodeExtraPayload {
   version?: number
   updatedAt?: string
   nodes: Record<string, NodeExtraData>
+  subscriptions?: StaticSubscriptionItem[]
 }

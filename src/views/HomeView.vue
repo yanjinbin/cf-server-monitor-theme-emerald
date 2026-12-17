@@ -23,6 +23,7 @@ const NodeCard = defineAsyncComponent(() => import('@/components/NodeCard.vue'))
 const NodeGeneralCards = defineAsyncComponent(() => import('@/components/NodeGeneralCards.vue'))
 const NodeList = defineAsyncComponent(() => import('@/components/NodeList.vue'))
 const PingChart = defineAsyncComponent(() => import('@/components/PingChart.vue'))
+const SubscriptionCards = defineAsyncComponent(() => import('@/components/SubscriptionCards.vue'))
 
 const nodeItemStaggerMs = 35
 const nodeItemStaggerLimit = 12
@@ -254,6 +255,8 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
           </TabsContent>
         </Tabs>
       </div>
+
+      <SubscriptionCards />
     </div>
 
     <Dialog v-model:open="pingDialogOpen">
