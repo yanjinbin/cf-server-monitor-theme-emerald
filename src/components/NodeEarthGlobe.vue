@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { Arc, COBEOptions, Globe, Marker } from 'cobe'
 import type { ComponentPublicInstance } from 'vue'
 import type { NodeData } from '@/stores/nodes'
 import { Icon } from '@iconify/vue'
@@ -9,8 +8,13 @@ import {
   useElementVisibility,
   useRafFn,
 } from '@vueuse/core'
-import createGlobe from 'cobe'
+import * as THREE from 'three'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import earthCloudsUrl from '@/assets/earth/earth-clouds.png'
+import earthDayUrl from '@/assets/earth/earth-day.jpg'
+import earthNightUrl from '@/assets/earth/earth-night.jpg'
+import earthTopologyUrl from '@/assets/earth/earth-topology.png'
+import earthWaterUrl from '@/assets/earth/earth-water.png'
 import { useAppStore } from '@/stores/app'
 import { useNodesStore } from '@/stores/nodes'
 import { getApiAssetUrl } from '@/utils/api'
@@ -35,64 +39,21 @@ const elementVisible = useElementVisibility(containerRef)
 const shouldRender = computed(() => documentVisibility.value === 'visible' && elementVisible.value)
 const shouldAutoRotate = computed(() => appStore.earthViewMode !== 'earth-stop')
 
-let globe: Globe | null = null
-const INITIAL_THETA = 0.22
-const MIN_THETA = -0.65
-const MAX_THETA = 0.65
-const CHINA_COORD = getCoordByCode('CN') ?? [35.8617, 104.1954]
-const DEFAULT_PHI = normalizePhi(-Math.PI / 2 - CHINA_COORD[1] * Math.PI / 180)
-const GLOBE_RADIUS = 0.8
-const GLOBE_SCALE = 1
-const MARKER_ELEVATION = 0
-let phi = DEFAULT_PHI
-let targetPhi = phi
-let theta = INITIAL_THETA
-let targetTheta = INITIAL_THETA
+const GLOBE_RADIUS = 1
+const MIN_PITCH = -0.7
+const MAX_PITCH = 0.7
+const DEFAULT_PITCH = 0.28
+const DEFAULT_YAW = -2.42 // Faces Asia-Pacific (CN / HK / US-West)
+
+let yaw = DEFAULT_YAW
+let targetYaw = DEFAULT_YAW
+let pitch = DEFAULT_PITCH
+let targetPitch = DEFAULT_PITCH
 let isPointerDown = false
 let lastPointerX = 0
 let lastPointerY = 0
-let staticRedrawUntil = 0
-
-function normalizePhi(value: number): number {
-  const circle = Math.PI * 2
-  let next = value % circle
-  if (next <= -Math.PI)
-    next += circle
-  if (next > Math.PI)
-    next -= circle
-  return next
-}
-
-function clampTheta(value: number): number {
-  return Math.min(Math.max(value, MIN_THETA), MAX_THETA)
-}
-
-function resetStoppedView() {
-  phi = DEFAULT_PHI
-  targetPhi = DEFAULT_PHI
-  theta = INITIAL_THETA
-  targetTheta = INITIAL_THETA
-}
-
-function triggerStaticRedrawWindow(duration = 1500) {
-  if (typeof performance === 'undefined') {
-    staticRedrawUntil = Date.now() + duration
-    return
-  }
-  staticRedrawUntil = performance.now() + duration
-}
-
-function shouldKeepStaticRedraw(): boolean {
-  const now = typeof performance === 'undefined' ? Date.now() : performance.now()
-  return now < staticRedrawUntil
-}
-
-// 减少高采样导致的性能问题
-function getCappedDpr(): number {
-  if (typeof window === 'undefined')
-    return 1
-  return Math.min(window.devicePixelRatio || 1, 2)
-}
+let lastFrameTime = 0
+let elapsedTime = 0
 
 interface RegionCluster {
   code: string
@@ -101,16 +62,30 @@ interface RegionCluster {
   onlineServers: number
 }
 
-function clusterKey(c: RegionCluster) {
-  return `${c.code}:${c.servers}:${c.onlineServers}`
-}
-
 interface RegionRate {
   up: number
   down: number
 }
 
-// 节点按地区聚合
+interface PulseRingItem {
+  mesh: THREE.Mesh
+  material: THREE.MeshBasicMaterial
+  phase: number
+  speed: number
+}
+
+interface ArcPacketItem {
+  curve: THREE.QuadraticBezierCurve3
+  head: THREE.Mesh
+  halo: THREE.Mesh
+  speed: number
+  offset: number
+}
+
+function clusterKey(c: RegionCluster) {
+  return `${c.code}:${c.servers}:${c.onlineServers}`
+}
+
 const regionClusters = computed<RegionCluster[]>(() => {
   const map = new Map<string, RegionCluster>()
   for (const node of displayNodes.value) {
@@ -135,7 +110,6 @@ const regionClusters = computed<RegionCluster[]>(() => {
 
 const regionRates = computed<Map<string, RegionRate>>(() => {
   const map = new Map<string, RegionRate>()
-  // 始终使用 nodesStore.nodes 绕过 earthNodes 60s 节流，使速率实时更新
   for (const node of nodesStore.nodes) {
     if (!node.online)
       continue
@@ -153,7 +127,6 @@ const regionRates = computed<Map<string, RegionRate>>(() => {
   return map
 })
 
-const arcsEnabled = computed(() => appStore.visitorInfoCardEnabled && appStore.visitorCountryCode != null)
 const userCoord = computed<[number, number] | null>(() => {
   if (!appStore.visitorInfoCardEnabled)
     return null
@@ -163,15 +136,18 @@ const userCoord = computed<[number, number] | null>(() => {
 const clusterOverlayEls = new Map<string, HTMLDivElement>()
 const clusterOverlayRefBinders = new Map<string, (el: Element | ComponentPublicInstance | null) => void>()
 
-function coordToGlobePoint([lat, lon]: [number, number]): [number, number, number] {
-  const latRad = lat * Math.PI / 180
-  const lonRad = lon * Math.PI / 180 - Math.PI
-  const cosLat = Math.cos(latRad)
-  return [
-    -cosLat * Math.cos(lonRad),
-    Math.sin(latRad),
-    cosLat * Math.sin(lonRad),
-  ]
+function latLonToVec3([lat, lon]: [number, number], radius = GLOBE_RADIUS): THREE.Vector3 {
+  const phi = (90 - lat) * (Math.PI / 180)
+  const theta = (lon + 180) * (Math.PI / 180)
+  return new THREE.Vector3(
+    -radius * Math.sin(phi) * Math.cos(theta),
+    radius * Math.cos(phi),
+    radius * Math.sin(phi) * Math.sin(theta),
+  )
+}
+
+function clampPitch(value: number): number {
+  return Math.min(Math.max(value, MIN_PITCH), MAX_PITCH)
 }
 
 function getRenderSize() {
@@ -180,47 +156,289 @@ function getRenderSize() {
   return { width, height }
 }
 
-// iOS Safari 对 cobe 内部 marker anchor 的 DOM/style 行为不稳定，
-// overlay 改为组件内自行投影定位，避免回落到容器左上角。
-function syncClusterOverlayPosition(cluster: RegionCluster, el: HTMLDivElement) {
-  const { width, height } = getRenderSize()
-  if (width <= 0 || height <= 0) {
-    el.style.opacity = '0'
-    el.style.filter = 'blur(20px)'
+// Three.js scene state
+let renderer: THREE.WebGLRenderer | null = null
+let scene: THREE.Scene | null = null
+let camera: THREE.PerspectiveCamera | null = null
+let globeRoot: THREE.Group | null = null
+let dynamicGroup: THREE.Group | null = null
+let earthMesh: THREE.Mesh | null = null
+let cloudsMesh: THREE.Mesh | null = null
+let atmosphereMesh: THREE.Mesh | null = null
+let orbitGroup: THREE.Group | null = null
+let satelliteMesh: THREE.Mesh | null = null
+let ambientLight: THREE.AmbientLight | null = null
+let dirLight: THREE.DirectionalLight | null = null
+
+let texDay: THREE.Texture | null = null
+let texNight: THREE.Texture | null = null
+let texBump: THREE.Texture | null = null
+let texWater: THREE.Texture | null = null
+let texClouds: THREE.Texture | null = null
+
+let pulseRings: PulseRingItem[] = []
+let arcPackets: ArcPacketItem[] = []
+
+const tempWorldPos = new THREE.Vector3()
+const tempNormal = new THREE.Vector3()
+const tempToCamera = new THREE.Vector3()
+const tempProjected = new THREE.Vector3()
+
+function createAtmosphereMaterial(hexColor: number, intensity: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    uniforms: {
+      glowColor: { value: new THREE.Color(hexColor) },
+      intensity: { value: intensity },
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vViewPosition = -mvPosition.xyz;
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 glowColor;
+      uniform float intensity;
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      void main() {
+        float fresnel = pow(0.68 - dot(normalize(vNormal), normalize(vViewPosition)), 3.0);
+        gl_FragColor = vec4(glowColor, clamp(fresnel * intensity, 0.0, 0.88));
+      }
+    `,
+  })
+}
+
+function applyThemeAppearance(isDark: boolean) {
+  if (!earthMesh || !cloudsMesh || !atmosphereMesh || !ambientLight || !dirLight)
     return
+
+  const earthMat = earthMesh.material as THREE.MeshPhongMaterial
+  const cloudMat = cloudsMesh.material as THREE.MeshPhongMaterial
+  const atmoMat = atmosphereMesh.material as THREE.ShaderMaterial
+
+  if (isDark) {
+    // 真实 4：卫星夜景城市灯光 + 翡翠大气层
+    earthMat.map = texNight
+    earthMat.emissiveMap = texNight
+    earthMat.emissive.setHex(0xFFD28A)
+    earthMat.emissiveIntensity = 0.65
+    earthMat.bumpScale = 0.022
+    earthMat.specularMap = null
+    earthMat.specular.setHex(0x224444)
+    earthMat.shininess = 10
+
+    cloudMat.opacity = 0.22
+    ambientLight.color.setHex(0x99CCFF)
+    ambientLight.intensity = 1.65
+    dirLight.intensity = 0.8
+
+    atmoMat.uniforms.glowColor!.value.setHex(0x10B981)
+    atmoMat.uniforms.intensity!.value = 0.9
+  }
+  else {
+    // 真实 3：高清明亮自然地貌 + 海洋镜面高光 + 3D 云层
+    earthMat.map = texDay
+    earthMat.emissiveMap = null
+    earthMat.emissive.setHex(0x000000)
+    earthMat.emissiveIntensity = 0
+    earthMat.bumpScale = 0.038
+    earthMat.specularMap = texWater
+    earthMat.specular.setHex(0x93C5FD)
+    earthMat.shininess = 24
+
+    cloudMat.opacity = 0.38
+    ambientLight.color.setHex(0xFFFFFF)
+    ambientLight.intensity = 1.4
+    dirLight.color.setHex(0xFFFDF5)
+    dirLight.intensity = 1.65
+
+    atmoMat.uniforms.glowColor!.value.setHex(0x34D399)
+    atmoMat.uniforms.intensity!.value = 0.62
   }
 
-  const aspect = width / height
-  const cosTheta = Math.cos(theta)
-  const sinTheta = Math.sin(theta)
-  const cosPhi = Math.cos(phi)
-  const sinPhi = Math.sin(phi)
-  const markerRadius = GLOBE_RADIUS + MARKER_ELEVATION
-  const visibleThreshold = GLOBE_RADIUS * GLOBE_RADIUS
-  const [baseX, baseY, baseZ] = coordToGlobePoint(cluster.coord)
-  const x = baseX * markerRadius
-  const y = baseY * markerRadius
-  const z = baseZ * markerRadius
-  const screenX = cosPhi * x + sinPhi * z
-  const screenY = sinPhi * sinTheta * x + cosTheta * y - cosPhi * sinTheta * z
-  const visible = (
-    -sinPhi * cosTheta * x + sinTheta * y + cosPhi * cosTheta * z >= 0
-    || screenX * screenX + screenY * screenY >= visibleThreshold
-  )
-  const xPx = ((screenX / aspect) * GLOBE_SCALE + 1) * width / 2
-  const yPx = ((-screenY) * GLOBE_SCALE + 1) * height / 2
+  earthMat.needsUpdate = true
+  cloudMat.needsUpdate = true
+}
 
-  el.style.transform = `translate3d(${xPx}px, ${yPx}px, 0)`
-  el.style.opacity = visible ? '1' : '0'
-  el.style.filter = visible ? 'blur(0px)' : 'blur(20px)'
+function clearDynamicGroup() {
+  if (!dynamicGroup)
+    return
+  while (dynamicGroup.children.length > 0) {
+    const child = dynamicGroup.children[0]!
+    dynamicGroup.remove(child)
+    if (child instanceof THREE.Mesh || child instanceof THREE.Line) {
+      child.geometry.dispose()
+      if (Array.isArray(child.material))
+        child.material.forEach(m => m.dispose())
+      else
+        child.material.dispose()
+    }
+  }
+  pulseRings = []
+  arcPackets = []
+}
+
+function rebuildNodesAndArcs() {
+  if (!dynamicGroup)
+    return
+  clearDynamicGroup()
+
+  const clusters = regionClusters.value
+  if (clusters.length === 0)
+    return
+
+  const upAxis = new THREE.Vector3(0, 0, 1)
+
+  for (let i = 0; i < clusters.length; i++) {
+    const cluster = clusters[i]!
+    const isOnline = cluster.onlineServers > 0
+    const colorHex = isOnline ? 0x10B981 : 0xF59E0B
+    const pos = latLonToVec3(cluster.coord, GLOBE_RADIUS)
+    const normal = pos.clone().normalize()
+
+    // Glowing core dot
+    const pin = new THREE.Mesh(
+      new THREE.SphereGeometry(0.026, 16, 16),
+      new THREE.MeshBasicMaterial({ color: colorHex }),
+    )
+    pin.position.copy(pos).multiplyScalar(1.016)
+    dynamicGroup.add(pin)
+
+    // Dual staggered pulsing radar rings tangent to globe surface
+    for (let r = 0; r < 2; r++) {
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.85,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+      const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.032, 0.044, 32), ringMat)
+      ringMesh.position.copy(normal).multiplyScalar(GLOBE_RADIUS * 1.014)
+      ringMesh.quaternion.setFromUnitVectors(upAxis, normal)
+      dynamicGroup.add(ringMesh)
+      pulseRings.push({
+        mesh: ringMesh,
+        material: ringMat,
+        phase: (i * 0.27 + r * 0.5) % 1,
+        speed: 0.65,
+      })
+    }
+  }
+
+  // Build route pairs: connect clusters to userCoord (if distinct) AND connect clusters to each other
+  const routePairs: Array<{ from: [number, number], to: [number, number], color: number }> = []
+  const user = userCoord.value
+
+  if (user) {
+    for (const cluster of clusters) {
+      const dist = Math.hypot(cluster.coord[0] - user[0], cluster.coord[1] - user[1])
+      if (dist > 3) {
+        routePairs.push({
+          from: user,
+          to: cluster.coord,
+          color: cluster.onlineServers > 0 ? 0x10B981 : 0xF59E0B,
+        })
+      }
+    }
+  }
+
+  if (clusters.length >= 2) {
+    const primary = clusters[0]!
+    for (let i = 1; i < clusters.length; i++) {
+      const peer = clusters[i]!
+      routePairs.push({
+        from: primary.coord,
+        to: peer.coord,
+        color: 0x38BDF8,
+      })
+    }
+  }
+
+  for (let i = 0; i < routePairs.length; i++) {
+    const pair = routePairs[i]!
+    const start = latLonToVec3(pair.from, GLOBE_RADIUS * 1.012)
+    const end = latLonToVec3(pair.to, GLOBE_RADIUS * 1.012)
+    const chord = start.distanceTo(end)
+    const lift = Math.min(0.42, Math.max(0.14, chord * 0.24))
+    const mid = start.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(GLOBE_RADIUS * (1 + lift))
+    const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
+
+    // Smooth glowing arc tube
+    const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.0055, 8, false)
+    const tubeMat = new THREE.MeshBasicMaterial({
+      color: pair.color,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+    })
+    dynamicGroup.add(new THREE.Mesh(tubeGeo, tubeMat))
+
+    // 2 staggered racing comet packets per route for vivid motion
+    for (let p = 0; p < 2; p++) {
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.02, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xFFFFFF }),
+      )
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(0.038, 12, 12),
+        new THREE.MeshBasicMaterial({
+          color: pair.color,
+          transparent: true,
+          opacity: 0.48,
+          depthWrite: false,
+        }),
+      )
+      dynamicGroup.add(head)
+      dynamicGroup.add(halo)
+      arcPackets.push({
+        curve,
+        head,
+        halo,
+        speed: 0.36 + (i % 3) * 0.06,
+        offset: (i * 0.23 + p * 0.5) % 1,
+      })
+    }
+  }
 }
 
 function syncClusterOverlayPositions() {
+  if (!camera || !globeRoot)
+    return
+
+  const { width, height } = getRenderSize()
+  if (width <= 0 || height <= 0)
+    return
+
+  globeRoot.updateMatrixWorld(true)
+
   for (const cluster of regionClusters.value) {
     const el = clusterOverlayEls.get(cluster.code)
     if (!el)
       continue
-    syncClusterOverlayPosition(cluster, el)
+
+    tempWorldPos.copy(latLonToVec3(cluster.coord, GLOBE_RADIUS * 1.03)).applyMatrix4(globeRoot.matrixWorld)
+    tempNormal.copy(tempWorldPos).normalize()
+    tempToCamera.copy(camera.position).sub(tempWorldPos).normalize()
+    const facing = tempNormal.dot(tempToCamera)
+    const visible = facing > 0.05
+
+    tempProjected.copy(tempWorldPos).project(camera)
+    const xPx = (tempProjected.x * 0.5 + 0.5) * width
+    const yPx = (-tempProjected.y * 0.5 + 0.5) * height
+
+    el.style.transform = `translate3d(${xPx}px, ${yPx}px, 0)`
+    el.style.opacity = visible ? '1' : '0'
+    el.style.filter = visible ? 'blur(0px)' : 'blur(14px)'
   }
 }
 
@@ -228,18 +446,9 @@ function setClusterOverlayEl(code: string, el: Element | ComponentPublicInstance
   if (el instanceof HTMLDivElement) {
     el.style.willChange = 'transform, opacity, filter'
     clusterOverlayEls.set(code, el)
-
-    const cluster = regionClusters.value.find(item => item.code === code)
-    if (cluster) {
-      syncClusterOverlayPosition(cluster, el)
-    }
-    else {
-      el.style.opacity = '0'
-      el.style.filter = 'blur(20px)'
-    }
+    syncClusterOverlayPositions()
     return
   }
-
   clusterOverlayEls.delete(code)
 }
 
@@ -253,204 +462,259 @@ function bindClusterOverlayRef(code: string): (el: Element | ComponentPublicInst
   return binder
 }
 
-const markers = computed<Marker[]>(() => {
-  return regionClusters.value.map(cluster => ({
-    location: cluster.coord,
-    size: 0, // 不渲染圆点
-  }))
-})
-
-// 从各地区汇聚到用户当前位置；无用户坐标时回退到 hub 拓扑
-const arcs = computed<Arc[]>(() => {
-  const clusters = regionClusters.value
-  const user = userCoord.value
-  if (!arcsEnabled.value || !user || clusters.length === 0)
-    return []
-  return clusters.map(cluster => ({
-    from: cluster.coord,
-    to: user,
-  }))
-})
-
-const themeColors = computed(() => {
-  if (appStore.isDark) {
-    return {
-      dark: 1,
-      mapBrightness: 4,
-      baseColor: [0.32, 0.33, 0.4] as [number, number, number],
-      markerColor: [0.4, 0.7, 1.0] as [number, number, number],
-      glowColor: [0.2, 0.25, 0.45] as [number, number, number],
-      arcColor: [0.45, 0.75, 1.0] as [number, number, number],
-    }
-  }
-  return {
-    dark: 0,
-    mapBrightness: 6,
-    baseColor: [1, 1, 1] as [number, number, number],
-    markerColor: [0.21, 0.51, 0.93] as [number, number, number],
-    glowColor: [1, 1, 1] as [number, number, number],
-    arcColor: [0.21, 0.51, 0.93] as [number, number, number],
-  }
-})
-
-function buildInitialOptions(): COBEOptions {
-  const colors = themeColors.value
-  const { width, height } = getRenderSize()
-  return {
-    devicePixelRatio: getCappedDpr(),
-    width,
-    height,
-    phi,
-    theta,
-    dark: colors.dark,
-    diffuse: 1.2,
-    mapSamples: 10000, // 地图采样点数，默认 16000
-    mapBrightness: colors.mapBrightness,
-    baseColor: colors.baseColor,
-    markerColor: colors.markerColor,
-    glowColor: colors.glowColor,
-    markers: markers.value,
-    arcs: arcs.value,
-    arcColor: colors.arcColor,
-    arcWidth: 0.8,
-    arcHeight: 0.4,
-    markerElevation: MARKER_ELEVATION,
-  }
-}
-
-function updateGlobeFrame() {
-  if (!globe)
+function resizeRenderer() {
+  if (!renderer || !camera)
     return
   const { width, height } = getRenderSize()
-  globe.update({ phi, theta, width, height })
+  if (width <= 0 || height <= 0)
+    return
+  camera.aspect = width / height
+  camera.updateProjectionMatrix()
+  renderer.setSize(width, height, false)
   syncClusterOverlayPositions()
 }
 
-// phi 收敛/静止时整帧跳过 globe.update，WebGL + overlay 位置更新双双归零
-const ORIENTATION_IDLE_EPSILON = 1e-5
+function initThree() {
+  if (!canvasRef.value)
+    return
+
+  const { width, height } = getRenderSize()
+  scene = new THREE.Scene()
+  camera = new THREE.PerspectiveCamera(38, width / Math.max(height, 1), 0.1, 100)
+  camera.position.set(0, 0.55, 3.08)
+  camera.lookAt(0, 0, 0)
+
+  renderer = new THREE.WebGLRenderer({
+    canvas: canvasRef.value,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+  })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.setSize(width, height, false)
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.12
+
+  ambientLight = new THREE.AmbientLight(0xFFFFFF, 1.4)
+  scene.add(ambientLight)
+
+  dirLight = new THREE.DirectionalLight(0xFFFDF5, 1.65)
+  dirLight.position.set(3.8, 2.8, 4.2)
+  scene.add(dirLight)
+
+  globeRoot = new THREE.Group()
+  globeRoot.rotation.y = yaw
+  globeRoot.rotation.x = pitch
+  scene.add(globeRoot)
+
+  const texLoader = new THREE.TextureLoader()
+  const loadColorTex = (url: string) => {
+    const tex = texLoader.load(url)
+    tex.colorSpace = THREE.SRGBColorSpace
+    return tex
+  }
+  texDay = loadColorTex(earthDayUrl)
+  texNight = loadColorTex(earthNightUrl)
+  texBump = texLoader.load(earthTopologyUrl)
+  texWater = texLoader.load(earthWaterUrl)
+  texClouds = texLoader.load(earthCloudsUrl)
+
+  const sphereGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 64, 64)
+  earthMesh = new THREE.Mesh(
+    sphereGeo,
+    new THREE.MeshPhongMaterial({
+      map: texDay,
+      bumpMap: texBump,
+      bumpScale: 0.038,
+      specularMap: texWater,
+      specular: new THREE.Color(0x93C5FD),
+      shininess: 24,
+    }),
+  )
+  globeRoot.add(earthMesh)
+
+  const cloudGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.016, 64, 64)
+  cloudsMesh = new THREE.Mesh(
+    cloudGeo,
+    new THREE.MeshPhongMaterial({
+      map: texClouds,
+      transparent: true,
+      opacity: 0.38,
+      depthWrite: false,
+    }),
+  )
+  cloudsMesh.rotation.z = 0.08
+  globeRoot.add(cloudsMesh)
+
+  atmosphereMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(GLOBE_RADIUS * 1.115, 64, 64),
+    createAtmosphereMaterial(0x34D399, 0.62),
+  )
+  scene.add(atmosphereMesh)
+
+  // Subtle tilted satellite orbit ring + gliding light dot
+  orbitGroup = new THREE.Group()
+  orbitGroup.rotation.z = -0.32
+  orbitGroup.rotation.x = 0.42
+  const orbitRing = new THREE.Mesh(
+    new THREE.TorusGeometry(GLOBE_RADIUS * 1.24, 0.0032, 12, 128),
+    new THREE.MeshBasicMaterial({
+      color: 0x10B981,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    }),
+  )
+  orbitRing.rotation.x = Math.PI / 2
+  orbitGroup.add(orbitRing)
+
+  satelliteMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.022, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x34D399 }),
+  )
+  orbitGroup.add(satelliteMesh)
+  scene.add(orbitGroup)
+
+  dynamicGroup = new THREE.Group()
+  globeRoot.add(dynamicGroup)
+
+  applyThemeAppearance(appStore.isDark)
+  rebuildNodesAndArcs()
+  syncClusterOverlayPositions()
+}
+
+function renderFrame(now: number) {
+  if (!renderer || !scene || !camera || !globeRoot)
+    return
+
+  const dt = lastFrameTime > 0 ? Math.min((now - lastFrameTime) / 1000, 0.1) : 0.016
+  lastFrameTime = now
+  elapsedTime += dt
+
+  if (!isPointerDown && shouldAutoRotate.value)
+    targetYaw += dt * 0.16
+
+  yaw += (targetYaw - yaw) * Math.min(1, dt * 8)
+  pitch += (targetPitch - pitch) * Math.min(1, dt * 8)
+  globeRoot.rotation.y = yaw
+  globeRoot.rotation.x = pitch
+
+  if (cloudsMesh && shouldAutoRotate.value)
+    cloudsMesh.rotation.y += dt * 0.055
+
+  if (satelliteMesh) {
+    const orbitAngle = elapsedTime * 0.72
+    const orbitR = GLOBE_RADIUS * 1.24
+    satelliteMesh.position.set(Math.cos(orbitAngle) * orbitR, 0, Math.sin(orbitAngle) * orbitR)
+  }
+
+  for (const ring of pulseRings) {
+    const t = (elapsedTime * ring.speed + ring.phase) % 1
+    const scale = 0.8 + t * 2.9
+    ring.mesh.scale.set(scale, scale, 1)
+    ring.material.opacity = (1 - t) * (1 - t) * 0.9
+  }
+
+  for (const packet of arcPackets) {
+    const t = (elapsedTime * packet.speed + packet.offset) % 1
+    const pos = packet.curve.getPoint(t)
+    packet.head.position.copy(pos)
+    packet.halo.position.copy(pos)
+    const pulse = 0.85 + Math.sin(elapsedTime * 10 + packet.offset * 6) * 0.25
+    packet.halo.scale.setScalar(pulse)
+  }
+
+  renderer.render(scene, camera)
+  syncClusterOverlayPositions()
+}
+
 const { pause: pauseRaf, resume: resumeRaf } = useRafFn(
-  () => {
-    if (!globe)
-      return
-    const prevPhi = phi
-    const prevTheta = theta
-    if (!isPointerDown && shouldAutoRotate.value)
-      targetPhi += 0.002
-    phi += (targetPhi - phi) * 1
-    theta += (targetTheta - theta) * 1
-    if (
-      Math.abs(phi - prevPhi) < ORIENTATION_IDLE_EPSILON
-      && Math.abs(theta - prevTheta) < ORIENTATION_IDLE_EPSILON
-    ) {
-      if (!shouldAutoRotate.value && shouldKeepStaticRedraw())
-        updateGlobeFrame()
-      return
-    }
-    updateGlobeFrame()
+  ({ timestamp }) => {
+    renderFrame(timestamp)
   },
-  { immediate: false }, // , fpsLimit: 30
+  { immediate: false },
 )
 
 function syncRafState() {
-  if (!globe)
+  if (!renderer) {
+    pauseRaf()
     return
-
-  if (shouldRender.value && (shouldAutoRotate.value || isPointerDown)) {
+  }
+  if (shouldRender.value) {
+    lastFrameTime = 0
     resumeRaf()
-    return
   }
-
-  pauseRaf()
-  if (shouldRender.value)
-    updateGlobeFrame()
-}
-
-function startGlobe() {
-  if (!canvasRef.value)
-    return
-  if (appStore.earthViewMode === 'earth-stop') {
-    resetStoppedView()
-    triggerStaticRedrawWindow()
+  else {
+    pauseRaf()
   }
-  globe = createGlobe(canvasRef.value, buildInitialOptions())
-  syncClusterOverlayPositions()
-  // 静止地球没有自转帧，首帧需要在实际尺寸稳定后主动重绘一次。
-  requestAnimationFrame(() => {
-    updateGlobeFrame()
-  })
-  // documentVisibility 同步可读；useElementVisibility 需等 IntersectionObserver 首回调
-  // 先按"前台"启动，若实际不可见，shouldRender 的 watch 会在下一帧 pause
-  syncRafState()
-}
-
-// cobe 不会清理自己创建的 wrapper，这里手动收尾。
-function stopGlobe() {
-  pauseRaf()
-  globe?.destroy()
-  globe = null
-  if (canvasRef.value && containerRef.value) {
-    const cobeWrapper = canvasRef.value.parentElement
-    if (cobeWrapper && cobeWrapper !== containerRef.value) {
-      // Keep the canvas before the overlays so Cobe's next wrapper remains below them.
-      containerRef.value.insertBefore(canvasRef.value, containerRef.value.firstChild)
-      cobeWrapper.remove()
-    }
-  }
-}
-
-function rebuildGlobe() {
-  stopGlobe()
-  startGlobe()
 }
 
 onMounted(() => {
-  startGlobe()
+  initThree()
+  syncRafState()
 })
 
 onBeforeUnmount(() => {
-  stopGlobe()
+  pauseRaf()
+  clearDynamicGroup()
+  if (scene) {
+    scene.traverse((obj) => {
+      if (obj instanceof THREE.Mesh || obj instanceof THREE.Line) {
+        obj.geometry.dispose()
+        if (Array.isArray(obj.material))
+          obj.material.forEach(m => m.dispose())
+        else
+          obj.material.dispose()
+      }
+    })
+  }
+  texDay?.dispose()
+  texNight?.dispose()
+  texBump?.dispose()
+  texWater?.dispose()
+  texClouds?.dispose()
+  renderer?.dispose()
+  renderer = null
+  scene = null
+  camera = null
+  globeRoot = null
+  dynamicGroup = null
+  earthMesh = null
+  cloudsMesh = null
+  atmosphereMesh = null
+  orbitGroup = null
+  satelliteMesh = null
+  clusterOverlayEls.clear()
 })
 
-// 切换主题时重建 globe
-watch(() => appStore.isDark, () => {
-  rebuildGlobe()
+watch([containerWidth, containerHeight], () => {
+  resizeRenderer()
 })
 
-watch(
-  [containerWidth, containerHeight],
-  ([width, height]) => {
-    if (!globe || width <= 0 || height <= 0)
-      return
-    updateGlobeFrame()
-  },
-)
+watch(() => appStore.isDark, (isDark) => {
+  applyThemeAppearance(isDark)
+})
 
-watch(
-  () => appStore.earthViewMode,
-  (mode) => {
-    if (mode === 'earth-stop')
-      resetStoppedView()
-    triggerStaticRedrawWindow()
-    syncRafState()
-  },
-)
+watch(() => appStore.earthViewMode, (mode) => {
+  if (mode === 'earth-stop') {
+    yaw = DEFAULT_YAW
+    targetYaw = DEFAULT_YAW
+    pitch = DEFAULT_PITCH
+    targetPitch = DEFAULT_PITCH
+  }
+  syncRafState()
+})
 
 watch(
   [() => regionClusters.value.map(clusterKey).join(','), userCoord],
   async () => {
-    if (!globe)
-      return
-    globe.update({ markers: markers.value, arcs: arcs.value })
+    rebuildNodesAndArcs()
     await nextTick()
     syncClusterOverlayPositions()
-    if (!shouldAutoRotate.value)
-      triggerStaticRedrawWindow(600)
   },
 )
 
 watch(shouldRender, () => {
-  if (!globe)
-    return
   syncRafState()
 })
 
@@ -460,8 +724,8 @@ function onPointerDown(e: PointerEvent) {
   lastPointerY = e.clientY
   const target = e.currentTarget as HTMLElement
   target.setPointerCapture(e.pointerId)
-  syncRafState()
 }
+
 function onPointerMove(e: PointerEvent) {
   if (!isPointerDown)
     return
@@ -469,15 +733,15 @@ function onPointerMove(e: PointerEvent) {
   const deltaY = e.clientY - lastPointerY
   lastPointerX = e.clientX
   lastPointerY = e.clientY
-  targetPhi += deltaX / 200
-  targetTheta = clampTheta(targetTheta + deltaY / 300)
+  targetYaw += deltaX / 180
+  targetPitch = clampPitch(targetPitch + deltaY / 240)
 }
+
 function onPointerUp(e: PointerEvent) {
   isPointerDown = false
   const target = e.currentTarget as HTMLElement
   if (target.hasPointerCapture(e.pointerId))
     target.releasePointerCapture(e.pointerId)
-  syncRafState()
 }
 
 const totalServers = computed(() => displayNodes.value.length)
@@ -534,10 +798,6 @@ function formatRate(bytesPerSec: number): string {
         <span class="inline-block size-1.5 rounded-full bg-yellow-600 animate-pulse" />
         <span class="text-yellow-600">{{ offlineServers }}</span>
       </div>
-      <!-- <div v-if="totalServers > 0" class="flex items-center gap-1">
-        <span class="inline-block size-1.5 rounded-full bg-blue-600 animate-pulse" />
-        <span class="text-blue-600">{{ totalServers }}</span>
-      </div> -->
     </div>
   </div>
 </template>
