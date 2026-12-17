@@ -742,7 +742,7 @@
       "bgp": {
         "upstreamsV6": "AS133033 Dragon Network Int'l Co. Ltd → 全三网 CMIN2 (联通 CMIN2→4837)",
         "carrierNote": "IPv6 移动全国几乎 0% 丢包（粤 17–41ms / 沪 36ms / 浙 45–55ms / 京 41ms），深圳移动单线程 413.9 Mbps、重庆移动 377.7 Mbps；联通走 CMIN2→4837 全国 0% 丢包（73–95ms）；电信走 CMIN2（粤 80ms）；IPv4 为共享 NAT 仅用于 SSH 入口。",
-        "congestion": "cubic / fq_codel (rmem/wmem max 4 MiB)"
+        "congestion": "bbr / fq (rmem/wmem max 16 MiB)"
       },
       "ipQuality": {
         "v6": {
@@ -936,7 +936,7 @@
       "bgp": {
         "upstreamsV6": "AS133033 Dragon Network Int'l Co. Ltd → 全三网 CMIN2 (联通 CMIN2→4837)",
         "carrierNote": "IPv6 移动全国几乎 0% 丢包（粤 22–29ms / 沪 40–41ms / 浙 45–49ms / 京 51–55ms），重庆移动单线程 297.6 Mbps（上行 389.2 Mbps）、深圳移动 50.9 Mbps（上行 179.3 Mbps）；联通走 CMIN2→4837 全国几乎 0% 丢包（72–91ms）；电信走 CMIN2（粤 80–92ms / 京 127ms）；IPv4 为共享 NAT (AS174) 仅用于 SSH 入口。",
-        "congestion": "cubic / fq_codel (rmem/wmem max 4 MiB)"
+        "congestion": "bbr / fq (rmem/wmem max 16 MiB)"
       },
       "ipQuality": {
         "v6": {
