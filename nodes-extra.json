@@ -9,6 +9,10 @@
         "v4": "103.219.193.136",
         "v6": "2a14:4900:2208:1fe::65c"
       },
+      "proxy": {
+        "inbound": "dual",
+        "outbound": "prefer_ipv4"
+      },
       "badges": [
         {
           "label": "原生IP",
@@ -369,6 +373,10 @@
         "v4": "217.216.188.217",
         "v6": "2402:1920:fc:bc::2"
       },
+      "proxy": {
+        "inbound": "dual",
+        "outbound": "prefer_ipv4"
+      },
       "badges": [
         {
           "label": "9929+CMIN2",
@@ -708,6 +716,10 @@
       "summary": "香港纯 IPv6 全三网 CMIN2 (AS133033) · 深圳移动单线程 414 Mbps · 原生低风险解锁 YT/NF/D+ · HQ Top 0.4%",
       "ips": {
         "v6": "2404:3881:129:2007::1"
+      },
+      "proxy": {
+        "inbound": "v6_only",
+        "outbound": "prefer_ipv6"
       },
       "badges": [
         {
