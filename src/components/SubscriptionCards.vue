@@ -279,9 +279,17 @@ function formatUpdatedTime(iso?: string): string {
               <span v-else class="text-sm font-medium text-muted-foreground">--</span>
             </div>
 
-            <div class="flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
-              <Icon icon="tabler:calendar-event" :width="12" :height="12" class="shrink-0 opacity-70" />
-              <span class="truncate">到期 {{ getExpireInfo(item).label }}</span>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground tabular-nums">
+              <div class="flex min-w-0 items-center gap-1">
+                <Icon icon="tabler:calendar-event" :width="12" :height="12" class="shrink-0 opacity-70" />
+                <span class="truncate">到期 {{ getExpireInfo(item).label }}</span>
+              </div>
+              <span
+                v-if="item.quota"
+                class="shrink-0 rounded-sm bg-muted/70 px-1.5 py-0.5 text-[10px] font-medium text-foreground/80"
+              >
+                {{ item.quota }}
+              </span>
             </div>
           </template>
         </div>

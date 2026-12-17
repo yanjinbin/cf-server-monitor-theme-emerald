@@ -132,6 +132,7 @@ export interface StaticSubscriptionItem {
   id: string
   name: string
   plan?: string
+  quota?: string
   type: SubscriptionKind
   expiresAt?: string
   expiresLabel?: string

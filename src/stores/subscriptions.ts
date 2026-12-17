@@ -9,6 +9,7 @@ export interface SubscriptionCardItem {
   id: string
   name: string
   plan?: string
+  quota?: string
   type: SubscriptionKind
   note?: string
   expiresAt?: string
@@ -61,6 +62,7 @@ export const useSubscriptionsStore = defineStore('subscriptions', () => {
         id: entry.id,
         name: entry.name,
         plan: entry.plan ?? live?.plan,
+        quota: entry.quota,
         type: entry.type,
         note: entry.note,
         expiresAt,

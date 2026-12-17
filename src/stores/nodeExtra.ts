@@ -45,6 +45,7 @@ function normalizeSubscriptions(raw: unknown): StaticSubscriptionItem[] {
       name,
       type,
       plan: typeof entry.plan === 'string' && entry.plan.trim() ? entry.plan.trim() : undefined,
+      quota: typeof entry.quota === 'string' && entry.quota.trim() ? entry.quota.trim() : undefined,
       expiresAt: typeof entry.expiresAt === 'string' && entry.expiresAt.trim() ? entry.expiresAt.trim() : undefined,
       expiresLabel: typeof entry.expiresLabel === 'string' && entry.expiresLabel.trim() ? entry.expiresLabel.trim() : undefined,
       note: typeof entry.note === 'string' && entry.note.trim() ? entry.note.trim() : undefined,
