@@ -186,9 +186,9 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
       :transition-key="appStore.nodeSelectedGroup"
     />
 
-    <div class="node-info p-4 pt-0 flex flex-col gap-4 relative z-1 md:pointer-events-none" :class="appStore.earthViewMode === 'hide' && 'pt-4'">
+    <div class="node-info px-4 pb-2 pt-0 flex flex-col gap-3 relative z-1 md:pointer-events-none" :class="appStore.earthViewMode === 'hide' && 'pt-4'">
       <div class="nodes">
-        <Tabs v-model="appStore.nodeSelectedGroup" class="w-full flex-col gap-4">
+        <Tabs v-model="appStore.nodeSelectedGroup" class="w-full flex-col gap-3">
           <div class="flex gap-2 items-start flex-nowrap">
             <div class="overflow-x-auto rounded-sm md:pointer-events-auto">
               <TabsList :class="pickSurfaceClass('w-max h-8 bg-background/60 rounded-md', 'w-max h-8 bg-background/50 backdrop-blur-xl rounded-md')">

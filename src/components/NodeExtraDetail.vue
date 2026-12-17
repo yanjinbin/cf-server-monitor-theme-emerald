@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { CardX } from '@/components/ui/card-x'
 import { useBackgroundSurface } from '@/composables/useBackgroundSurface'
+import { findCuratedUnlockSpec } from '@/utils/unlockIcons'
 
 const props = defineProps<{
   extra: NodeExtraData
@@ -234,6 +235,13 @@ function speedToneClass(mbps?: number | null): string {
               :class="unlockStatusMeta(item).cls"
               :title="`${item.service}${item.region ? ` [${item.region}]` : ''}${item.method ? ` · ${item.method}` : ''}`"
             >
+              <Icon
+                v-if="findCuratedUnlockSpec(item.service)"
+                :icon="findCuratedUnlockSpec(item.service)!.icon"
+                :width="findCuratedUnlockSpec(item.service)!.width"
+                :height="findCuratedUnlockSpec(item.service)!.height"
+                :class="findCuratedUnlockSpec(item.service)!.iconClass"
+              />
               <span class="font-medium">{{ item.service }}</span>
               <span v-if="item.region" class="font-mono opacity-80">{{ item.region }}</span>
               <span v-if="item.method" class="opacity-75">{{ item.method }}</span>

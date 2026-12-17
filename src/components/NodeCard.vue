@@ -17,6 +17,7 @@ import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatDateTime, 
 import { formatOfflineTime, getCustomTags, getPriceTags, getRemainingTimeTagClass, getTrafficLevel, getTrafficUsed, getTrafficUsedPercentage, hasRegion, showTrafficProgress } from '@/utils/nodeHelper'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { getRegionCode, getRegionDisplayName } from '@/utils/regionHelper'
+import { buildUnlockedServiceBadges } from '@/utils/unlockIcons'
 
 const props = defineProps<{ node: NodeData }>()
 
@@ -77,24 +78,11 @@ const currentSpeedGroup = computed(() =>
 )
 
 const unlockedServices = computed(() =>
-  (nodeExtra.value?.ipQuality?.v4?.unlocks ?? nodeExtra.value?.ipQuality?.v6?.unlocks ?? [])
-    .filter(item => item.status === 'unlocked'),
+  buildUnlockedServiceBadges(nodeExtra.value?.ipQuality),
 )
 
 function toggleFlip() {
   isFlipped.value = !isFlipped.value
-}
-
-function shortServiceLabel(service: string): string {
-  const map: Record<string, string> = {
-    'YouTube': 'YT',
-    'Netflix': 'NF',
-    'Disney+': 'D+',
-    'TikTok': 'TT',
-    'ChatGPT': 'GPT',
-    'AmazonPV': 'Prime',
-  }
-  return map[service] ?? service
 }
 
 function speedFamilyLabel(family: SpeedTestFamily): string {
@@ -218,7 +206,7 @@ function openPingDialog() {
     </template>
 
     <template #default>
-      <div v-if="!isFlipped || !nodeExtra" class="flex flex-col gap-3">
+      <div v-if="!isFlipped || !nodeExtra" class="flex flex-col gap-2.5">
         <div class="gap-x-3 gap-y-1 grid grid-cols-2">
           <!-- CPU -->
           <div class="flex flex-col gap-1">
@@ -315,7 +303,7 @@ function openPingDialog() {
             <span class="text-sm text-red-600">离线</span>
             <div>{{ offlineTime }}</div>
           </div>
-          <div class="flex flex-col gap-y-2" :class="[!props.node.online && 'blur-xs opacity-60 pointer-events-none']">
+          <div class="flex flex-col gap-y-1.5" :class="[!props.node.online && 'blur-xs opacity-60 pointer-events-none']">
             <div class="flex items-center">
               <span class="truncate">
                 速率
@@ -449,10 +437,10 @@ function openPingDialog() {
             </template>
           </div>
         </div>
-        <!-- 扩展摘要：IP 素质 + 解锁徽章 -->
+        <!-- 扩展摘要：IP 素质 + 解锁图标 -->
         <div
           v-if="nodeExtra && (primaryIpQuality || unlockedServices.length || nodeExtra.hardware?.hqRank)"
-          class="flex flex-wrap items-center gap-1 border-t border-muted-foreground/10 pt-2"
+          class="flex flex-wrap items-center gap-1 border-t border-muted-foreground/10 pt-1.5"
         >
           <Badge
             v-if="primaryIpQuality?.ipType"
@@ -468,15 +456,25 @@ function openPingDialog() {
           >
             {{ primaryIpQuality.riskLevel }}
           </Badge>
-          <Badge
-            v-for="item in unlockedServices.slice(0, 5)"
-            :key="item.service"
-            variant="outline"
-            class="!text-[10px] rounded px-1.5 py-0 bg-slate-500/5 text-foreground/80 border-muted-foreground/15"
-            :title="`${item.service}${item.region ? ` [${item.region}]` : ''}${item.method ? ` · ${item.method}` : ''}`"
+          <DataTooltip
+            v-for="item in unlockedServices"
+            :key="item.key"
+            placement="top"
+            :content="item.tooltip"
+            content-class="whitespace-nowrap px-2 py-1 text-[11px]"
           >
-            {{ shortServiceLabel(item.service) }}
-          </Badge>
+            <span
+              class="inline-flex h-4.5 items-center justify-center rounded border border-muted-foreground/15 bg-slate-500/5 px-1.5 transition-colors hover:border-emerald-500/35 hover:bg-emerald-500/10"
+              :aria-label="item.tooltip"
+            >
+              <Icon
+                :icon="item.icon"
+                :width="item.width"
+                :height="item.height"
+                :class="item.iconClass"
+              />
+            </span>
+          </DataTooltip>
           <Badge
             v-if="nodeExtra.hardware?.hqRank"
             variant="outline"
