@@ -905,31 +905,6 @@
         "fullReport": "https://router-docs-sepia.vercel.app/v6vps-hk-quality-report.html"
       }
     },
-    "2ea5412c-bdd3-4f0e-af9c-87bcad66aa15": {
-      "updatedAt": "2026-12-17 10:25 CST",
-      "summary": "新加坡 VPS.Taxi 纯 IPv4 节点 · 油管独立备选出口",
-      "ips": {
-        "v4": "31.56.37.125"
-      },
-      "proxy": {
-        "inbound": "v4_only",
-        "outbound": "ipv4_only"
-      },
-      "badges": [
-        {
-          "label": "新加坡",
-          "tone": "emerald"
-        },
-        {
-          "label": "纯IPv4",
-          "tone": "blue"
-        },
-        {
-          "label": "油管专用",
-          "tone": "purple"
-        }
-      ]
-    },
     "0f6c8e85-5502-4c51-842c-4a772b8ef70c": {
       "updatedAt": "2026-12-17 11:00 CST",
       "summary": "香港 V6 Micro 2号机 · 纯 IPv6 500Mbps · 1TB/月",
