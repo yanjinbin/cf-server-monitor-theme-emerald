@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17 02:04 CST",
+  "updatedAt": "2026-12-17 18:19 CST",
   "nodes": {
     "bb036d94-d46a-4206-8296-c2ab9e5b148a": {
       "updatedAt": "2026-12-15 23:56 CST",
@@ -906,8 +906,8 @@
       }
     },
     "0f6c8e85-5502-4c51-842c-4a772b8ef70c": {
-      "updatedAt": "2026-12-17 11:00 CST",
-      "summary": "香港 V6 Micro 2号机 · 纯 IPv6 500Mbps · 1TB/月",
+      "updatedAt": "2026-12-17 18:19 CST",
+      "summary": "香港纯 IPv6 全三网 CMIN2 (AS133033) · 2号机 · 重庆移动单线程 298 Mbps · 原生低风险解锁 YT/NF/D+ · HQ Top 1.0%",
       "ips": {
         "v6": "2404:3881:116:200c::1"
       },
@@ -917,7 +917,7 @@
       },
       "badges": [
         {
-          "label": "香港2号机",
+          "label": "全三网CMIN2",
           "tone": "emerald"
         },
         {
@@ -925,10 +925,178 @@
           "tone": "emerald"
         },
         {
-          "label": "500M / 1TB",
+          "label": "移动 298M",
           "tone": "blue"
+        },
+        {
+          "label": "原生YT/NF/D+",
+          "tone": "purple"
         }
-      ]
+      ],
+      "bgp": {
+        "upstreamsV6": "AS133033 Dragon Network Int'l Co. Ltd → 全三网 CMIN2 (联通 CMIN2→4837)",
+        "carrierNote": "IPv6 移动全国几乎 0% 丢包（粤 22–29ms / 沪 40–41ms / 浙 45–49ms / 京 51–55ms），重庆移动单线程 297.6 Mbps（上行 389.2 Mbps）、深圳移动 50.9 Mbps（上行 179.3 Mbps）；联通走 CMIN2→4837 全国几乎 0% 丢包（72–91ms）；电信走 CMIN2（粤 80–92ms / 京 127ms）；IPv4 为共享 NAT (AS174) 仅用于 SSH 入口。",
+        "congestion": "cubic / fq_codel (rmem/wmem max 4 MiB)"
+      },
+      "ipQuality": {
+        "v6": {
+          "ipType": "原生 IP",
+          "usageType": "机房 (IPinfo / ipregistry / ipapi / IP2L / AbuseIPDB)",
+          "asn": "AS133033",
+          "org": "Dragon Network Int'l Co. Ltd",
+          "riskLevel": "极低风险",
+          "riskScore": "IP2L 3 / Scamalytics 0 / ipapi 0.00% / AbuseIPDB 0",
+          "smtp25": "阻断",
+          "unlocks": [
+            {
+              "service": "YouTube",
+              "status": "unlocked",
+              "region": "HK",
+              "method": "原生"
+            },
+            {
+              "service": "Netflix",
+              "status": "unlocked",
+              "region": "HK",
+              "method": "原生"
+            },
+            {
+              "service": "Disney+",
+              "status": "unlocked",
+              "region": "HK",
+              "method": "原生"
+            },
+            {
+              "service": "ChatGPT",
+              "status": "restricted",
+              "region": "HK",
+              "method": "仅APP"
+            },
+            {
+              "service": "Reddit",
+              "status": "restricted",
+              "region": "HK",
+              "method": "原生"
+            },
+            {
+              "service": "TikTok",
+              "status": "blocked"
+            },
+            {
+              "service": "AmazonPV",
+              "status": "blocked"
+            }
+          ]
+        }
+      },
+      "routes": {
+        "v6": [
+          {
+            "carrier": "ct",
+            "label": "电信",
+            "returnRoute": "CMIN2",
+            "latencyMs": 165,
+            "lossPercent": 12,
+            "note": "粤80–92 / 京127 / 浙225–261 / 沪248–320ms"
+          },
+          {
+            "carrier": "cu",
+            "label": "联通",
+            "returnRoute": "CMIN2 → 4837",
+            "latencyMs": 81,
+            "lossPercent": 0,
+            "note": "全国几乎 0% 丢包 (72–91ms)"
+          },
+          {
+            "carrier": "cm",
+            "label": "移动",
+            "returnRoute": "CMIN2",
+            "latencyMs": 49,
+            "lossPercent": 0,
+            "note": "粤22–29 / 沪40–41 / 浙45–49 / 京51–55ms"
+          }
+        ],
+        "cernetSummary": "CERNET v4 26/31 零丢包 · CERNET2 v6 28/31 零丢包"
+      },
+      "speedTests": [
+        {
+          "id": "v6-cn",
+          "family": "v6",
+          "regionLabel": "国内移动",
+          "rows": [
+            {
+              "label": "深圳移动",
+              "downMbps": 50.9,
+              "upMbps": 179.3,
+              "retransmitPercent": 2.32,
+              "downLatencyMs": 39,
+              "upLatencyMs": 33
+            },
+            {
+              "label": "重庆移动",
+              "downMbps": 297.6,
+              "upMbps": 389.2,
+              "retransmitPercent": 0.36,
+              "downLatencyMs": 55,
+              "upLatencyMs": 54
+            }
+          ]
+        },
+        {
+          "id": "intl",
+          "family": "international",
+          "regionLabel": "国际方向",
+          "rows": [
+            {
+              "label": "Apple IPv6",
+              "downMbps": 285.0,
+              "upMbps": 130.5,
+              "retransmitPercent": 0,
+              "downLatencyMs": 60,
+              "upLatencyMs": 61
+            },
+            {
+              "label": "Apple IPv4",
+              "downMbps": 134.2,
+              "upMbps": 67.1,
+              "retransmitPercent": 0,
+              "downLatencyMs": 114,
+              "upLatencyMs": 105
+            }
+          ]
+        }
+      ],
+      "hardware": {
+        "hqScore": 16241,
+        "hqRank": "Top 1.0%",
+        "hqBreakdown": "CPU 9193 (3.1%) + 内存 6289 (1.4%) + 硬盘 759 (0.4%)",
+        "cpuModel": "Intel Xeon E5-2690 v2 (1C1T @ 3.0GHz)",
+        "sysbenchCpu": 852.47,
+        "gb5Single": 678,
+        "gb5Multi": 686,
+        "gb5Url": "https://browser.geekbench.com/v5/cpu/24918387",
+        "memReadMBs": 19744.4,
+        "memWriteMBs": 17242.1,
+        "memLatencyNs": 181,
+        "memOvercommit": "气球回收 ✔ · KSM ✘",
+        "fio": {
+          "rnd4kQ1Read": "16.3 MB/s (4.2k IOPS)",
+          "rnd4kQ1Write": "26.3 MB/s (6.7k IOPS)",
+          "rnd4kQ32Read": "248 MB/s (64k IOPS)",
+          "rnd4kQ32Write": "162 MB/s (42k IOPS)",
+          "seq1mQ1Read": "358 MB/s",
+          "seq1mQ1Write": "286 MB/s",
+          "seq1mQ8Read": "494 MB/s",
+          "seq1mQ8Write": "328 MB/s"
+        }
+      },
+      "reports": {
+        "ipQuality": "https://Report.Check.Place/ip/6NKTD0Q25.svg",
+        "netQualityV6": "https://Report.Check.Place/net/NNC3IHCFO.svg",
+        "tcpQuality": "https://tcpquality.ibsgss.uk/r/zQq7Xec_7e",
+        "hardwareQuality": "https://Report.Check.Place/hardware/3S7BT58PM.svg",
+        "geekbench5": "https://browser.geekbench.com/v5/cpu/24918387"
+      }
     }
   },
   "subscriptions": [
@@ -941,7 +1109,7 @@
     {
       "id": "liangxinyun",
       "name": "良心云机场",
-      "quota": "1TB/月",
+      "quota": "1000GB/月",
       "type": "expiring",
       "expiresAt": "2027-09-04T23:59:59+08:00",
       "expiresLabel": "2027/09/04"
