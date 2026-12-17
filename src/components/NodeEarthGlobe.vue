@@ -164,7 +164,6 @@ let globeRoot: THREE.Group | null = null
 let dynamicGroup: THREE.Group | null = null
 let earthMesh: THREE.Mesh | null = null
 let cloudsMesh: THREE.Mesh | null = null
-let atmosphereMesh: THREE.Mesh | null = null
 let orbitGroup: THREE.Group | null = null
 let satelliteMesh: THREE.Mesh | null = null
 let ambientLight: THREE.AmbientLight | null = null
@@ -184,49 +183,15 @@ const tempNormal = new THREE.Vector3()
 const tempToCamera = new THREE.Vector3()
 const tempProjected = new THREE.Vector3()
 
-function createAtmosphereMaterial(hexColor: number, intensity: number): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    side: THREE.BackSide,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    uniforms: {
-      glowColor: { value: new THREE.Color(hexColor) },
-      intensity: { value: intensity },
-    },
-    vertexShader: `
-      varying vec3 vNormal;
-      varying vec3 vViewPosition;
-      void main() {
-        vNormal = normalize(normalMatrix * normal);
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-        vViewPosition = -mvPosition.xyz;
-        gl_Position = projectionMatrix * mvPosition;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 glowColor;
-      uniform float intensity;
-      varying vec3 vNormal;
-      varying vec3 vViewPosition;
-      void main() {
-        float fresnel = pow(0.68 - dot(normalize(vNormal), normalize(vViewPosition)), 3.0);
-        gl_FragColor = vec4(glowColor, clamp(fresnel * intensity, 0.0, 0.88));
-      }
-    `,
-  })
-}
-
 function applyThemeAppearance(isDark: boolean) {
-  if (!earthMesh || !cloudsMesh || !atmosphereMesh || !ambientLight || !dirLight)
+  if (!earthMesh || !cloudsMesh || !ambientLight || !dirLight)
     return
 
   const earthMat = earthMesh.material as THREE.MeshPhongMaterial
   const cloudMat = cloudsMesh.material as THREE.MeshPhongMaterial
-  const atmoMat = atmosphereMesh.material as THREE.ShaderMaterial
 
   if (isDark) {
-    // 深色模式：v2 C 同款卫星夜景城市灯光
+    // 深色模式：卫星夜景城市灯光（无外圈光晕）
     earthMat.map = texNight
     earthMat.emissiveMap = texNight
     earthMat.emissive.setHex(0xFFD28A)
@@ -240,13 +205,9 @@ function applyThemeAppearance(isDark: boolean) {
     ambientLight.color.setHex(0x99CCFF)
     ambientLight.intensity = 1.65
     dirLight.intensity = 0.8
-
-    atmosphereMesh.visible = true
-    atmoMat.uniforms.glowColor!.value.setHex(0x34D399)
-    atmoMat.uniforms.intensity!.value = 0.58
   }
   else {
-    // 浅色模式：真实 3 高清明亮自然地貌 + 海洋镜面高光（去掉绿色外圈光晕）
+    // 浅色模式：高清明亮自然地貌 + 海洋镜面高光（无外圈光晕）
     earthMat.map = texDay
     earthMat.emissiveMap = null
     earthMat.emissive.setHex(0x000000)
@@ -261,8 +222,6 @@ function applyThemeAppearance(isDark: boolean) {
     ambientLight.intensity = 1.45
     dirLight.color.setHex(0xFFFDF5)
     dirLight.intensity = 1.65
-
-    atmosphereMesh.visible = false
   }
 
   earthMat.needsUpdate = true
@@ -546,12 +505,6 @@ function initThree() {
   cloudsMesh.rotation.z = 0.08
   globeRoot.add(cloudsMesh)
 
-  atmosphereMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(GLOBE_RADIUS * 1.115, 64, 64),
-    createAtmosphereMaterial(0x34D399, 0.62),
-  )
-  scene.add(atmosphereMesh)
-
   // Subtle tilted satellite orbit ring + gliding light dot
   orbitGroup = new THREE.Group()
   orbitGroup.rotation.z = -0.32
@@ -681,7 +634,6 @@ onBeforeUnmount(() => {
   dynamicGroup = null
   earthMesh = null
   cloudsMesh = null
-  atmosphereMesh = null
   orbitGroup = null
   satelliteMesh = null
   clusterOverlayEls.clear()
