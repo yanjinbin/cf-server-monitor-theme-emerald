@@ -440,7 +440,7 @@ function initThree() {
   const { width, height } = getRenderSize()
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(38, width / Math.max(height, 1), 0.1, 100)
-  camera.position.set(0, 0.55, 3.08)
+  camera.position.set(0, 0.58, 3.68)
   camera.lookAt(0, 0, 0)
 
   renderer = new THREE.WebGLRenderer({
@@ -510,7 +510,7 @@ function initThree() {
   orbitGroup.rotation.z = -0.32
   orbitGroup.rotation.x = 0.42
   const orbitRing = new THREE.Mesh(
-    new THREE.TorusGeometry(GLOBE_RADIUS * 1.24, 0.0032, 12, 128),
+    new THREE.TorusGeometry(GLOBE_RADIUS * 1.15, 0.0032, 12, 128),
     new THREE.MeshBasicMaterial({
       color: 0x10B981,
       transparent: true,
@@ -557,7 +557,7 @@ function renderFrame(now: number) {
 
   if (satelliteMesh) {
     const orbitAngle = elapsedTime * 0.72
-    const orbitR = GLOBE_RADIUS * 1.24
+    const orbitR = GLOBE_RADIUS * 1.15
     satelliteMesh.position.set(Math.cos(orbitAngle) * orbitR, 0, Math.sin(orbitAngle) * orbitR)
   }
 
