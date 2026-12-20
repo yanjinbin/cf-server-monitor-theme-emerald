@@ -12,6 +12,7 @@ import { Empty } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useBackgroundSurface } from '@/composables/useBackgroundSurface'
+import { useAiTrafficStore } from '@/stores/aiTraffic'
 import { useAppStore } from '@/stores/app'
 import { useNodesStore } from '@/stores/nodes'
 import { useSubscriptionsStore } from '@/stores/subscriptions'
@@ -20,6 +21,7 @@ import { isRegionMatch } from '@/utils/regionHelper'
 
 defineOptions({ name: 'HomeView' })
 
+const AiTrafficCard = defineAsyncComponent(() => import('@/components/AiTrafficCard.vue'))
 const NodeCard = defineAsyncComponent(() => import('@/components/NodeCard.vue'))
 const NodeGeneralCards = defineAsyncComponent(() => import('@/components/NodeGeneralCards.vue'))
 const NodeList = defineAsyncComponent(() => import('@/components/NodeList.vue'))
@@ -29,6 +31,7 @@ const SubscriptionCards = defineAsyncComponent(() => import('@/components/Subscr
 const nodeItemStaggerMs = 35
 const nodeItemStaggerLimit = 12
 
+const aiTrafficStore = useAiTrafficStore()
 const appStore = useAppStore()
 const { pickSurfaceClass } = useBackgroundSurface()
 const nodesStore = useNodesStore()
@@ -129,6 +132,12 @@ const pingDialogOpen = computed({
 
 const showInlineSubscriptions = computed(() => {
   return subscriptionsStore.items.length > 0
+    && appStore.nodeSelectedGroup === 'all'
+    && !debouncedSearchText.value.trim()
+})
+
+const showInlineAiTraffic = computed(() => {
+  return aiTrafficStore.hasData
     && appStore.nodeSelectedGroup === 'all'
     && !debouncedSearchText.value.trim()
 })
@@ -257,6 +266,14 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
               >
                 <SubscriptionCards variant="card" />
               </div>
+              <div
+                v-if="showInlineAiTraffic"
+                key="__ai_traffic__"
+                class="min-w-0"
+                :style="getNodeItemTransitionStyle(nodeList.length + (showInlineSubscriptions ? 1 : 0))"
+              >
+                <AiTrafficCard variant="card" />
+              </div>
             </TransitionGroup>
             <NodeList
               v-else-if="nodeList.length !== 0 && appStore.nodeViewMode === 'list'"
@@ -273,6 +290,7 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
       </div>
 
       <SubscriptionCards v-if="appStore.nodeViewMode === 'list' && showInlineSubscriptions" variant="strip" />
+      <AiTrafficCard v-if="appStore.nodeViewMode === 'list' && showInlineAiTraffic" variant="strip" />
     </div>
 
     <Dialog v-model:open="pingDialogOpen">

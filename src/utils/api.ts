@@ -1311,6 +1311,134 @@ export interface SubscriptionLiveItem {
   updatedAt?: string
 }
 
+export type AiTrafficRange = 'day' | 'week' | 'month' | 'all'
+
+export interface AiTrafficHostItem {
+  host: string
+  upload: number
+  download: number
+  total: number
+}
+
+export interface AiTrafficGroupItem {
+  name: string
+  upload: number
+  download: number
+  total: number
+  uploadRatio: number
+  topHosts: AiTrafficHostItem[]
+}
+
+export interface AiTrafficSummary {
+  range: AiTrafficRange
+  groups: AiTrafficGroupItem[]
+  total: {
+    upload: number
+    download: number
+    total: number
+    uploadRatio: number
+  }
+  source: string | null
+  agentVersion: string
+  lastReportedAt: number | null
+  online: boolean
+  updatedAt?: string
+}
+
+interface RawAiTrafficResponse {
+  range?: unknown
+  groups?: unknown[]
+  total?: unknown
+  source?: unknown
+  agentVersion?: unknown
+  lastReportedAt?: unknown
+  online?: unknown
+  updatedAt?: unknown
+}
+
+function toSafeTrafficBytes(value: unknown): number {
+  const num = Number(value)
+  return Number.isFinite(num) && num >= 0 ? num : 0
+}
+
+export async function fetchAiTraffic(range: AiTrafficRange = 'day', refresh = false): Promise<AiTrafficSummary | null> {
+  try {
+    const query = refresh ? `/api/ai-traffic?range=${range}&refresh=1` : `/api/ai-traffic?range=${range}`
+    const data = await request<RawAiTrafficResponse>(query, 0)
+    if (!data || !Array.isArray(data.groups))
+      return null
+
+    const groups: AiTrafficGroupItem[] = []
+    for (const raw of data.groups) {
+      if (!raw || typeof raw !== 'object')
+        continue
+      const item = raw as Record<string, unknown>
+      const name = typeof item.name === 'string' ? item.name.trim() : ''
+      if (!name)
+        continue
+      const upload = toSafeTrafficBytes(item.upload)
+      const download = toSafeTrafficBytes(item.download)
+      const total = toSafeTrafficBytes(item.total ?? (upload + download))
+      const topHosts: AiTrafficHostItem[] = []
+      if (Array.isArray(item.topHosts)) {
+        for (const rawHost of item.topHosts) {
+          if (!rawHost || typeof rawHost !== 'object')
+            continue
+          const h = rawHost as Record<string, unknown>
+          const host = typeof h.host === 'string' ? h.host.trim() : ''
+          if (!host)
+            continue
+          const hUp = toSafeTrafficBytes(h.upload)
+          const hDown = toSafeTrafficBytes(h.download)
+          topHosts.push({
+            host,
+            upload: hUp,
+            download: hDown,
+            total: toSafeTrafficBytes(h.total ?? (hUp + hDown)),
+          })
+        }
+      }
+      groups.push({
+        name,
+        upload,
+        download,
+        total,
+        uploadRatio: total > 0 ? upload / total : 0,
+        topHosts,
+      })
+    }
+
+    const rawTotal = (data.total && typeof data.total === 'object' ? data.total : {}) as Record<string, unknown>
+    const totalUpload = toSafeTrafficBytes(rawTotal.upload)
+    const totalDownload = toSafeTrafficBytes(rawTotal.download)
+    const totalBytes = toSafeTrafficBytes(rawTotal.total ?? (totalUpload + totalDownload))
+    const lastReportedAt = typeof data.lastReportedAt === 'number' && Number.isFinite(data.lastReportedAt)
+      ? data.lastReportedAt
+      : null
+
+    return {
+      range: (data.range === 'day' || data.range === 'week' || data.range === 'month' || data.range === 'all')
+        ? data.range
+        : range,
+      groups,
+      total: {
+        upload: totalUpload,
+        download: totalDownload,
+        total: totalBytes,
+        uploadRatio: totalBytes > 0 ? totalUpload / totalBytes : 0,
+      },
+      source: typeof data.source === 'string' && data.source.trim() ? data.source.trim() : null,
+      agentVersion: typeof data.agentVersion === 'string' ? data.agentVersion.trim() : '',
+      lastReportedAt,
+      online: Boolean(data.online),
+      updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : undefined,
+    }
+  }
+  catch {
+    return null
+  }
+}
+
 interface RawSubscriptionsResponse {
   items?: unknown[]
   updatedAt?: string

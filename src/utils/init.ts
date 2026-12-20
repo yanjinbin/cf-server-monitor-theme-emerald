@@ -1,4 +1,5 @@
 import type { NodeStatus } from '@/utils/rpc'
+import { useAiTrafficStore } from '@/stores/aiTraffic'
 import { useAppStore } from '@/stores/app'
 import { useNodeExtraStore } from '@/stores/nodeExtra'
 import { useNodesStore } from '@/stores/nodes'
@@ -54,6 +55,7 @@ function sampleHasField(data: Record<string, unknown>, ...keys: string[]): boole
 const LIVE_UPDATE_INTERVAL_MS = 1000
 
 class InitManager {
+  private aiTrafficStore = useAiTrafficStore()
   private appStore = useAppStore()
   private nodeExtraStore = useNodeExtraStore()
   private nodesStore = useNodesStore()
@@ -100,6 +102,7 @@ class InitManager {
       this.appStore.publicSettings = await getSharedApi().getPublicSettings()
       void this.nodeExtraStore.loadExtraData(this.appStore.extraDataUrl)
       void this.subscriptionsStore.loadLiveSubscriptions()
+      void this.aiTrafficStore.loadAiTraffic()
       this.appStore.updateLoginState(configs.some(item => item.authorization))
       const latencyWindow = configs[0]?.latency_window
       this.nodesStore.configurePingHistory({
