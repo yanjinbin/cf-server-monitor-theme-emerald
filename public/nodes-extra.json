@@ -1141,6 +1141,132 @@
         "hardwareQuality": "https://Report.Check.Place/hardware/3S7BT58PM.svg",
         "geekbench5": "https://browser.geekbench.com/v5/cpu/24918387"
       }
+    },
+    "b742ba76-d181-4308-bc38-d0bcc487a1b3": {
+      "updatedAt": "2026-12-21 00:32 CST",
+      "summary": "纯 IPv4 极低风险原生 JP · 双向对称 SoftBank + CMI · R5C 单流 232 Mbps · Xeon Gold 6138 (HQ 16431 Top 1.0%)",
+      "ips": {
+        "v4": "185.220.197.119"
+      },
+      "proxy": {
+        "inbound": "v4",
+        "outbound": "v4"
+      },
+      "badges": [
+        {
+          "label": "原生IP",
+          "tone": "emerald"
+        },
+        {
+          "label": "SoftBank+CMI",
+          "tone": "emerald"
+        },
+        {
+          "label": "单流 232M",
+          "tone": "blue"
+        },
+        {
+          "label": "纯IPv4",
+          "tone": "amber"
+        }
+      ],
+      "bgp": {
+        "upstreamsV4": "AS149513 Vertex Connectivity LLC → BBIX ↔ SoftBank BBTEC (AS17676) ↔ CMI (AS58453)",
+        "carrierNote": "杭州移动去回程对称直连（40–65ms，Hy2 实测 46ms），R5C iperf3 单流 232 Mbps（峰值 262 Mbps）；全国回程电信 163 / 联通 4837 / 移动 CMI。",
+        "congestion": "bbr / fq (rmem/wmem max 4 MiB)"
+      },
+      "ipQuality": {
+        "v4": {
+          "ipType": "原生 IP",
+          "usageType": "机房 · 7 库全识别为 JP",
+          "asn": "AS149513",
+          "org": "Vertex Connectivity LLC",
+          "riskLevel": "极低风险",
+          "riskScore": "IP2L 0 / Scamalytics 0 / ipapi 0.00% / AbuseIPDB 0",
+          "blacklist": "有效 423 · 黑名单 0",
+          "unlocks": [
+            {
+              "service": "OpenAI",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Netflix",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Disney+",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "TikTok",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "AmazonPV",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "YouTube",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
+            },
+            {
+              "service": "Reddit",
+              "status": "restricted",
+              "region": "JP",
+              "method": "原生"
+            }
+          ]
+        }
+      },
+      "routes": {
+        "v4": [
+          {
+            "carrier": "ct",
+            "label": "电信",
+            "returnRoute": "163",
+            "note": "非精品线，晚间有重传"
+          },
+          {
+            "carrier": "cu",
+            "label": "联通",
+            "returnRoute": "4837",
+            "note": "华东方向较稳"
+          },
+          {
+            "carrier": "cm",
+            "label": "移动",
+            "returnRoute": "BBIX → SoftBank → CMI",
+            "latencyMs": 62,
+            "lossPercent": 0,
+            "note": "浙江/广东移动双向对称直连 0% 重传"
+          }
+        ]
+      },
+      "hardware": {
+        "hqScore": 16431,
+        "hqRank": "Top 1.0%",
+        "cpuModel": "Intel Xeon Gold 6138 @ 2.00GHz (1C1T)",
+        "gb5Url": "https://browser.geekbench.com/v5/cpu/24927665"
+      },
+      "reports": {
+        "ipQuality": "https://Report.Check.Place/ip/3AU89ZSKR.svg",
+        "netQualityV4": "https://Report.Check.Place/net/2OF3AX54X.svg",
+        "tcpQuality": "https://tcpquality.ibsgss.uk/r/tGcraQizOi",
+        "hardwareQuality": "https://Report.Check.Place/hardware/25FDAV9MY.svg",
+        "geekbench5": "https://browser.geekbench.com/v5/cpu/24927665"
+      }
     }
   },
   "subscriptions": [
