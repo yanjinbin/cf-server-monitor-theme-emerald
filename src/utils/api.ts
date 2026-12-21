@@ -134,6 +134,10 @@ export interface LatencyWindowPoint {
   cu?: number | string | boolean | null
   cm?: number | string | boolean | null
   bd?: number | string | boolean | null
+  node_1?: number | string | boolean | null
+  node_2?: number | string | boolean | null
+  node_3?: number | string | boolean | null
+  node_4?: number | string | boolean | null
 }
 
 export interface CfServer {
@@ -984,9 +988,9 @@ const PING_TASKS: PingTaskDefinition[] = [
   { id: 1, key: 'ct', latencyField: 'ping_ct', lossField: 'loss_ct' },
   { id: 2, key: 'cu', latencyField: 'ping_cu', lossField: 'loss_cu' },
   { id: 3, key: 'cm', latencyField: 'ping_cm', lossField: 'loss_cm' },
-  { id: 4, key: 'bd', latencyField: 'ping_bd', lossField: 'loss_bd' },
   { id: 5, key: 'node_1', latencyField: 'ping_node_1', lossField: 'loss_node_1' },
   { id: 6, key: 'node_2', latencyField: 'ping_node_2', lossField: 'loss_node_2' },
+  { id: 4, key: 'bd', latencyField: 'ping_bd', lossField: 'loss_bd' },
   { id: 7, key: 'node_3', latencyField: 'ping_node_3', lossField: 'loss_node_3' },
   { id: 8, key: 'node_4', latencyField: 'ping_node_4', lossField: 'loss_node_4' },
 ]
@@ -1006,7 +1010,7 @@ function pingFieldPresent(server: CfServer, field: keyof CfServer): boolean {
   return isPingFieldPresent(server[field])
 }
 
-const PING_WINDOW_PROVIDER_KEYS = ['ct', 'cu', 'cm', 'bd'] as const
+const PING_WINDOW_PROVIDER_KEYS = ['ct', 'cu', 'cm', 'bd', 'node_1', 'node_2', 'node_3', 'node_4'] as const
 
 function pingWindowNumber(value: unknown): number | null {
   if (value === false || value === null || value === undefined || value === '')

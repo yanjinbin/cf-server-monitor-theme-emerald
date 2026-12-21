@@ -53,15 +53,25 @@ export interface TopPingNetwork {
   tooltip: string
 }
 
+const TOP_PING_PRIMARY_PROVIDERS = PING_PROVIDERS.slice(0, 3)
+
+const TOP_PING_FALLBACK_PROVIDERS = [
+  { key: 'node_1', label: 'CTv6' },
+  { key: 'node_2', label: 'CUv6' },
+  { key: 'bd', label: 'CMv6' },
+] as const
+
 /**
- * 首页卡片/列表「三网」行：只取 CT/CU/CM（前 3 个），并按存在性过滤；
- * ping_x / loss_x 皆不存在时不会进入 ping map，对应项不展示。
+ * 首页卡片/列表「三网」行：优先取 CT/CU/CM（v4 三网），全缺失时回退到 node_1/node_2/bd（纯 v6 节点三网）。
  */
 export function buildTopPingNetworks(ping?: Record<string, NodeStatusPing>): TopPingNetwork[] {
   if (!ping)
     return []
 
-  return PING_PROVIDERS.slice(0, 3).flatMap((provider) => {
+  const hasPrimary = TOP_PING_PRIMARY_PROVIDERS.some(provider => Boolean(ping[provider.key]))
+  const providers = hasPrimary ? TOP_PING_PRIMARY_PROVIDERS : TOP_PING_FALLBACK_PROVIDERS
+
+  return providers.flatMap((provider) => {
     const entry = ping[provider.key]
     if (!entry)
       return []
