@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17 18:19 CST",
+  "updatedAt": "2026-12-21 19:38 CST",
   "nodes": {
     "bb036d94-d46a-4206-8296-c2ab9e5b148a": {
       "updatedAt": "2026-12-15 23:56 CST",
@@ -1143,8 +1143,8 @@
       }
     },
     "b742ba76-d181-4308-bc38-d0bcc487a1b3": {
-      "updatedAt": "2026-12-21 00:32 CST",
-      "summary": "纯 IPv4 极低风险原生 JP · 双向对称 SoftBank + CMI · R5C 单流 232 Mbps · Xeon Gold 6138 (HQ 16431 Top 1.0%)",
+      "updatedAt": "2026-12-21 19:38 CST",
+      "summary": "纯 IPv4 极低风险 JP · 双向对称 SoftBank + CMI · R5C 单流 232 Mbps · AI 全家桶原生解锁 · Xeon Gold 6138 (HQ 16431 Top 1.0%)",
       "ips": {
         "v4": "185.220.197.119"
       },
@@ -1154,7 +1154,7 @@
       },
       "badges": [
         {
-          "label": "原生IP",
+          "label": "四库0风险",
           "tone": "emerald"
         },
         {
@@ -1172,18 +1172,19 @@
       ],
       "bgp": {
         "upstreamsV4": "AS149513 Vertex Connectivity LLC → BBIX ↔ SoftBank BBTEC (AS17676) ↔ CMI (AS58453)",
-        "carrierNote": "杭州移动去回程对称直连（40–65ms，Hy2 实测 46ms），R5C iperf3 单流 232 Mbps（峰值 262 Mbps）；全国回程电信 163 / 联通 4837 / 移动 CMI。",
-        "congestion": "bbr / fq (rmem/wmem max 4 MiB)"
+        "carrierNote": "浙江/广东移动去回程对称直连（51–77ms 0% 丢包，Hy2 实测 46ms，R5C iperf3 单流 232 Mbps / 峰值 262 Mbps）；浙江/江苏/上海联通较稳（86–112ms），广东联通晚高峰拥塞丢包；电信回程 163 晚间有重传。",
+        "congestion": "bbr / fq (rmem/wmem max 16 MiB)"
       },
       "ipQuality": {
         "v4": {
-          "ipType": "原生 IP",
-          "usageType": "机房 · 7 库全识别为 JP",
+          "ipType": "广播 IP (LV → JP)",
+          "usageType": "家宽 (ipapi / IP2L) · 机房 (IPinfo / ipregistry / AbuseIPDB)",
           "asn": "AS149513",
           "org": "Vertex Connectivity LLC",
           "riskLevel": "极低风险",
           "riskScore": "IP2L 0 / Scamalytics 0 / ipapi 0.00% / AbuseIPDB 0",
-          "blacklist": "有效 423 · 黑名单 0",
+          "blacklist": "有效 423 · 正常 420 · 已标记 3 · 黑名单 0",
+          "smtp25": "阻断",
           "unlocks": [
             {
               "service": "Gemini",
@@ -1248,29 +1249,100 @@
             "carrier": "ct",
             "label": "电信",
             "returnRoute": "163",
-            "note": "非精品线，晚间有重传"
+            "latencyMs": 114,
+            "lossPercent": 16,
+            "note": "浙114 / 沪117 / 粤123ms，晚间 163 重传"
           },
           {
             "carrier": "cu",
             "label": "联通",
             "returnRoute": "4837",
-            "note": "华东方向较稳"
+            "latencyMs": 87,
+            "lossPercent": 0,
+            "note": "浙87 / 苏86ms 0% 丢包；粤晚高峰拥塞"
           },
           {
             "carrier": "cm",
             "label": "移动",
             "returnRoute": "BBIX → SoftBank → CMI",
-            "latencyMs": 62,
+            "latencyMs": 51,
             "lossPercent": 0,
-            "note": "浙江/广东移动双向对称直连 0% 重传"
+            "note": "浙51 / 粤77ms 双向对称直连 0% 丢包"
           }
-        ]
+        ],
+        "cernetSummary": "教育网 CERNET 零丢包 30/31 · 93 节点小包零丢包 44/93"
       },
+      "speedTests": [
+        {
+          "id": "v4-cn",
+          "family": "v4",
+          "regionLabel": "国内单线程",
+          "rows": [
+            {
+              "label": "上海联通",
+              "downMbps": 239.6,
+              "upMbps": 104.1,
+              "retransmitPercent": 0.01,
+              "downLatencyMs": 112,
+              "upLatencyMs": 92
+            },
+            {
+              "label": "广东移动",
+              "downMbps": 171.7,
+              "upMbps": 119.8,
+              "retransmitPercent": 0,
+              "downLatencyMs": 117,
+              "upLatencyMs": 124
+            },
+            {
+              "label": "杭州移动 (R5C)",
+              "downMbps": 232.0,
+              "upMbps": 0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 62,
+              "upLatencyMs": 62
+            }
+          ]
+        },
+        {
+          "id": "intl",
+          "family": "international",
+          "regionLabel": "国际方向",
+          "rows": [
+            {
+              "label": "Apple IPv4",
+              "downMbps": 988.6,
+              "upMbps": 677.7,
+              "retransmitPercent": 0,
+              "downLatencyMs": 36,
+              "upLatencyMs": 35
+            }
+          ]
+        }
+      ],
       "hardware": {
         "hqScore": 16431,
         "hqRank": "Top 1.0%",
-        "cpuModel": "Intel Xeon Gold 6138 @ 2.00GHz (1C1T)",
-        "gb5Url": "https://browser.geekbench.com/v5/cpu/24927665"
+        "hqBreakdown": "CPU 3.6% + 内存 1.0% + 硬盘 1.8%",
+        "cpuModel": "Intel Xeon Gold 6138 (1C1T @ 2.00GHz)",
+        "sysbenchCpu": 774.57,
+        "gb5Single": 635,
+        "gb5Multi": 643,
+        "gb5Url": "https://browser.geekbench.com/v5/cpu/24927665",
+        "memReadMBs": 17900,
+        "memWriteMBs": 14600,
+        "memLatencyNs": 220,
+        "memOvercommit": "气球回收 ✔ · KSM ✘",
+        "fio": {
+          "rnd4kQ1Read": "24.3 MB/s",
+          "rnd4kQ1Write": "28.9 MB/s",
+          "rnd4kQ32Read": "78.9 MB/s",
+          "rnd4kQ32Write": "37.2 MB/s",
+          "seq1mQ1Read": "285 MB/s",
+          "seq1mQ1Write": "93.6 MB/s",
+          "seq1mQ8Read": "331 MB/s",
+          "seq1mQ8Write": "121 MB/s"
+        }
       },
       "reports": {
         "ipQuality": "https://Report.Check.Place/ip/N56CKOI7P.svg",
