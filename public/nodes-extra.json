@@ -1186,6 +1186,18 @@
           "blacklist": "有效 423 · 黑名单 0",
           "unlocks": [
             {
+              "service": "Gemini",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
+            },
+            {
+              "service": "Claude",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
               "service": "OpenAI",
               "status": "unlocked",
               "region": "JP",
@@ -1261,7 +1273,7 @@
         "gb5Url": "https://browser.geekbench.com/v5/cpu/24927665"
       },
       "reports": {
-        "ipQuality": "https://Report.Check.Place/ip/3AU89ZSKR.svg",
+        "ipQuality": "https://Report.Check.Place/ip/N56CKOI7P.svg",
         "netQualityV4": "https://Report.Check.Place/net/2OF3AX54X.svg",
         "tcpQuality": "https://tcpquality.ibsgss.uk/r/tGcraQizOi",
         "hardwareQuality": "https://Report.Check.Place/hardware/25FDAV9MY.svg",
