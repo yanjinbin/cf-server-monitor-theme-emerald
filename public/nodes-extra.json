@@ -931,7 +931,7 @@
         }
       },
       "reports": {
-        "ipQuality": "https://Report.Check.Place/ip/2M06IQBC6.svg",
+        "ipQuality": "https://Report.Check.Place/ip/2L17YQDIS.svg",
         "netQualityV6": "https://Report.Check.Place/net/19VHFSXU4.svg",
         "tcpQuality": "https://tcpquality.ibsgss.uk/r/ZMMzGBUjwR",
         "hardwareQuality": "https://Report.Check.Place/hardware/3AK0U5S18.svg",
@@ -1349,7 +1349,8 @@
         "netQualityV4": "https://Report.Check.Place/net/2OF3AX54X.svg",
         "tcpQuality": "https://tcpquality.ibsgss.uk/r/tGcraQizOi",
         "hardwareQuality": "https://Report.Check.Place/hardware/25FDAV9MY.svg",
-        "geekbench5": "https://browser.geekbench.com/v5/cpu/24927665"
+        "geekbench5": "https://browser.geekbench.com/v5/cpu/24927665",
+        "fullReport": "https://router-docs-sepia.vercel.app/vps-taxi-jp-quality-report.html"
       }
     },
     "6c6659e0-9a1e-44a1-947a-bb58a4a2e0ac": {
@@ -1559,7 +1560,8 @@
         "ipQuality": "https://Report.Check.Place/ip/1ITNVFJVZ.svg",
         "netQualityV4": "https://Report.Check.Place/net/3C8XIEM4S.svg",
         "hardwareQuality": "https://Report.Check.Place/hardware/3FXJN3DG2.svg",
-        "geekbench5": "https://browser.geekbench.com/v5/cpu/24924852"
+        "geekbench5": "https://browser.geekbench.com/v5/cpu/24924852",
+        "fullReport": "https://router-docs-sepia.vercel.app/skyline-jp-quality-report.html"
       }
     }
   },
