@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21 19:38 CST",
+  "updatedAt": "2026-12-21 20:16 CST",
   "nodes": {
     "bb036d94-d46a-4206-8296-c2ab9e5b148a": {
       "updatedAt": "2026-12-15 23:56 CST",
@@ -1350,6 +1350,216 @@
         "tcpQuality": "https://tcpquality.ibsgss.uk/r/tGcraQizOi",
         "hardwareQuality": "https://Report.Check.Place/hardware/25FDAV9MY.svg",
         "geekbench5": "https://browser.geekbench.com/v5/cpu/24927665"
+      }
+    },
+    "6c6659e0-9a1e-44a1-947a-bb58a4a2e0ac": {
+      "updatedAt": "2026-12-21 20:16 CST",
+      "summary": "东京双栈轻量落地 · 去程 CMI + SoftBank / 回程 CMNET · AI & 日区流媒体全原生解锁 · EPYC 7R13 (HQ 18121 Top 1.4%)",
+      "ips": {
+        "v4": "212.135.215.175",
+        "v6": "2a13:edc0:25:a9::a"
+      },
+      "proxy": {
+        "inbound": "dual",
+        "outbound": "prefer_ipv4"
+      },
+      "badges": [
+        {
+          "label": "去程CMI+SoftBank",
+          "tone": "emerald"
+        },
+        {
+          "label": "东京3.3G互联",
+          "tone": "blue"
+        },
+        {
+          "label": "EPYC 7R13",
+          "tone": "blue"
+        },
+        {
+          "label": "回程CMNET",
+          "tone": "amber"
+        }
+      ],
+      "bgp": {
+        "upstreamsV4": "AS216211 Cyberverse LLC (GTT AS3257 分配) · 去程 CMI 东京 → SoftBank BBTEC → AS216211",
+        "upstreamsV6": "AS216211 / AS218737 SP Networking · 去程 CMI 东京直入",
+        "carrierNote": "去程杭州移动经 CMI 东京 + SoftBank 接入；回程经上海移动 CMNET（不经 CMI/软银，RTT ~151ms，iperf3 下行稳态 ~50 Mbps）；国际互联东京 3.3 Gbps / 香港 1.7 Gbps。",
+        "congestion": "bbr / fq (rmem/wmem max 16 MiB)"
+      },
+      "ipQuality": {
+        "v4": {
+          "ipType": "广播 IP (GB → JP)",
+          "usageType": "机房 (IPinfo / ipregistry / ipapi / IP2L)",
+          "asn": "AS216211",
+          "org": "Cyberverse LLC",
+          "riskLevel": "中低风险 (IP2L 标高)",
+          "riskScore": "IP2L 99 / Scamalytics 0 / ipapi 0.00% / AbuseIPDB 0",
+          "blacklist": "有效 423 · 正常 413 · 已标记 10 · 黑名单 0",
+          "smtp25": "占用",
+          "unlocks": [
+            {
+              "service": "Gemini",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Claude",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "OpenAI",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Netflix",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Disney+",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "TikTok",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "AmazonPV",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "YouTube",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Reddit",
+              "status": "restricted",
+              "region": "JP",
+              "method": "原生"
+            }
+          ]
+        }
+      },
+      "routes": {
+        "v4": [
+          {
+            "carrier": "ct",
+            "label": "电信",
+            "returnRoute": "普通国际回程",
+            "latencyMs": 160,
+            "lossPercent": 0,
+            "note": "浙江电信 ~160ms，各省普遍 160–200ms"
+          },
+          {
+            "carrier": "cu",
+            "label": "联通",
+            "returnRoute": "4837",
+            "latencyMs": 188,
+            "lossPercent": 0,
+            "note": "浙江联通 ~188ms 0%；广东晚高峰拥塞"
+          },
+          {
+            "carrier": "cm",
+            "label": "移动",
+            "returnRoute": "上海 CMNET (AS9808)",
+            "latencyMs": 151,
+            "lossPercent": 0,
+            "note": "去程 CMI+SoftBank，回程绕上海 CMNET (~50 Mbps)"
+          }
+        ]
+      },
+      "speedTests": [
+        {
+          "id": "v4-cn",
+          "family": "v4",
+          "regionLabel": "国内实测",
+          "rows": [
+            {
+              "label": "杭州移动 (R5C iperf3)",
+              "downMbps": 51.0,
+              "upMbps": 66.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 151,
+              "upLatencyMs": 151
+            }
+          ]
+        },
+        {
+          "id": "intl",
+          "family": "international",
+          "regionLabel": "国际互联",
+          "rows": [
+            {
+              "label": "东京 (NetQuality)",
+              "downMbps": 3372.0,
+              "upMbps": 4924.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 9,
+              "upLatencyMs": 9
+            },
+            {
+              "label": "香港 (NetQuality)",
+              "downMbps": 1672.0,
+              "upMbps": 2260.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 47,
+              "upLatencyMs": 47
+            },
+            {
+              "label": "洛杉矶 (NetQuality)",
+              "downMbps": 726.0,
+              "upMbps": 372.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 182,
+              "upLatencyMs": 182
+            }
+          ]
+        }
+      ],
+      "hardware": {
+        "hqScore": 18121,
+        "hqRank": "Top 1.4%",
+        "hqBreakdown": "CPU 10087 + 内存 6756 + 硬盘 1278",
+        "cpuModel": "AMD EPYC 7R13 (1C1T @ 2.65GHz)",
+        "sysbenchCpu": 3168.17,
+        "gb5Single": 718,
+        "gb5Multi": 696,
+        "gb5Url": "https://browser.geekbench.com/v5/cpu/24924852",
+        "memReadMBs": 31900,
+        "memWriteMBs": 17000,
+        "memLatencyNs": 198,
+        "memOvercommit": "气球回收 ✔ · KSM ✘",
+        "fio": {
+          "rnd4kQ1Read": "9.37 MB/s (2.4k IOPS)",
+          "rnd4kQ1Write": "6.04 MB/s (1.5k IOPS)",
+          "rnd4kQ32Read": "267 MB/s (68k IOPS)",
+          "rnd4kQ32Write": "152 MB/s (39k IOPS)",
+          "seq1mQ1Read": "482 MB/s",
+          "seq1mQ1Write": "360 MB/s",
+          "seq1mQ8Read": "2490 MB/s",
+          "seq1mQ8Write": "2429 MB/s"
+        }
+      },
+      "reports": {
+        "ipQuality": "https://Report.Check.Place/ip/1X8DUL115.svg",
+        "netQualityV4": "https://Report.Check.Place/net/3C8XIEM4S.svg",
+        "hardwareQuality": "https://Report.Check.Place/hardware/3FXJN3DG2.svg",
+        "geekbench5": "https://browser.geekbench.com/v5/cpu/24924852"
       }
     }
   },
