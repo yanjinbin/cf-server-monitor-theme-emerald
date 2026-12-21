@@ -67,7 +67,8 @@ const reportItems = computed(() => {
     return []
   const entries: Array<{ label: string, url?: string, icon: string }> = [
     { label: '完整报告', url: links.fullReport, icon: 'tabler:file-analytics' },
-    { label: 'IPQuality', url: links.ipQuality, icon: 'tabler:shield-check' },
+    { label: links.ipQualityV6 ? 'IP v4' : 'IPQuality', url: links.ipQuality, icon: 'tabler:shield-check' },
+    { label: 'IP v6', url: links.ipQualityV6, icon: 'tabler:shield-check' },
     { label: 'Net v4', url: links.netQualityV4, icon: 'tabler:network' },
     { label: 'Net v6', url: links.netQualityV6, icon: 'tabler:network' },
     { label: 'TcpQuality', url: links.tcpQuality, icon: 'tabler:activity-heartbeat' },

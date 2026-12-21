@@ -84,6 +84,7 @@ export interface HardwareQualityData {
 
 export interface ReportLinks {
   ipQuality?: string
+  ipQualityV6?: string
   netQualityV4?: string
   netQualityV6?: string
   tcpQuality?: string

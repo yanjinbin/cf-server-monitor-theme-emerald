@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21 20:16 CST",
+  "updatedAt": "2026-12-21 22:41 CST",
   "nodes": {
     "bb036d94-d46a-4206-8296-c2ab9e5b148a": {
       "updatedAt": "2026-12-15 23:56 CST",
@@ -367,8 +367,8 @@
       }
     },
     "a823e3d5-3343-4018-b9db-ea8f3a980f1e": {
-      "updatedAt": "2026-12-16 12:45 CST",
-      "summary": "美西洛杉矶三网顶级优化 (9929 + CMIN2) · 单线程跑满 240 Mbps (0%重传) · AI/Google 2–3ms 极速",
+      "updatedAt": "2026-12-21 22:41 CST",
+      "summary": "美西洛杉矶双栈三网顶级优化 (9929 + CMIN2) · 双栈国际跑满 240–300 Mbps (0重传) · 双栈 AI/YT 原生解锁",
       "ips": {
         "v4": "217.216.188.217",
         "v6": "2402:1920:fc:bc::2"
@@ -383,11 +383,11 @@
           "tone": "emerald"
         },
         {
-          "label": "V6 93/93零丢包",
+          "label": "双栈0丢包",
           "tone": "emerald"
         },
         {
-          "label": "单线程240M",
+          "label": "单线程250M",
           "tone": "blue"
         },
         {
@@ -397,19 +397,19 @@
       ],
       "bgp": {
         "upstreamsV4": "AS149513 Vertex Connectivity LLC → CU 10099/9929 (电信/联通) + CMIN2 (移动)",
-        "upstreamsV6": "AS149513 Vertex Connectivity LLC → 全三网 CU 10099/9929 (93/93 零丢包)",
-        "carrierNote": "IPv4 电信/联通回程全走 10099→9929，移动回程全走 CMIN2（浙江移动 132ms 0% 丢包）；IPv6 三网回程全部走 10099→9929 且 93/93 零丢包；美西本土 ChatGPT/OpenAI/Claude/Google 仅 2–3ms。",
-        "congestion": "bbr / fq (rmem/wmem max 13.3 MB)"
+        "upstreamsV6": "AS149513 Vertex Connectivity LLC (APNIC /48) → 全三网 CU 10099/9929",
+        "carrierNote": "2026-12-21 复测：IPv4 电信/联通回程全走 9929/10099（浙江电信 166ms / 联通 169ms），移动全走 CMIN2（浙江 134ms / 上海 130ms）；IPv6 全三网走 10099/9929（上海电信 134ms / 移动 133ms，浙江三网 157–167ms 0% 丢包）；双栈东京/香港/伦敦/阿姆斯特丹单流 220–254 Mbps 零重传。",
+        "congestion": "bbr / fq (tcpfit rmem/wmem max 13.3 MB)"
       },
       "ipQuality": {
         "v4": {
-          "ipType": "广播 IP (RIPE → US LA)",
+          "ipType": "广播 IP (DE → US LA)",
           "usageType": "机房 (IPinfo/ipregistry/IP2L/AbuseIPDB) · 家宽 (ipapi)",
           "asn": "AS149513",
           "org": "Vertex Connectivity LLC",
           "riskLevel": "低风险 (IP2L 标高)",
           "riskScore": "Scamalytics 0 / ipapi 0.00% / AbuseIPDB 0 / IP2L 99",
-          "blacklist": "有效 423 · 正常 397 · 已标记 25 · 黑名单 1",
+          "blacklist": "有效 423 · 正常 397 · 已标记 24 · 黑名单 2",
           "smtp25": "阻断",
           "unlocks": [
             {
@@ -431,6 +431,12 @@
               "method": "原生"
             },
             {
+              "service": "YouTube",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
+            },
+            {
               "service": "Netflix",
               "status": "originals",
               "region": "US",
@@ -439,12 +445,6 @@
             {
               "service": "Disney+",
               "status": "blocked"
-            },
-            {
-              "service": "HBO",
-              "status": "unlocked",
-              "region": "US",
-              "method": "原生"
             },
             {
               "service": "TikTok",
@@ -465,7 +465,7 @@
           ]
         },
         "v6": {
-          "ipType": "广播 IP (APNIC → US LA)",
+          "ipType": "广播 IP (HK → US LA)",
           "usageType": "机房 (IPinfo/ipregistry/AbuseIPDB) · 家宽 (ipapi/IP2L)",
           "asn": "AS149513",
           "org": "Vertex Connectivity LLC",
@@ -492,6 +492,12 @@
               "method": "原生"
             },
             {
+              "service": "YouTube",
+              "status": "unlocked",
+              "region": "US",
+              "method": "原生"
+            },
+            {
               "service": "Netflix",
               "status": "unlocked",
               "region": "US",
@@ -499,12 +505,6 @@
             },
             {
               "service": "Disney+",
-              "status": "unlocked",
-              "region": "US",
-              "method": "原生"
-            },
-            {
-              "service": "HBO",
               "status": "unlocked",
               "region": "US",
               "method": "原生"
@@ -532,25 +532,25 @@
             "carrier": "ct",
             "label": "电信",
             "returnRoute": "10099 → 9929",
-            "latencyMs": 208,
+            "latencyMs": 166,
             "lossPercent": 0,
-            "note": "浙江 208ms · 广东 199ms"
+            "note": "浙166 / 粤162 / 沪169 / 京181ms"
           },
           {
             "carrier": "cu",
             "label": "联通",
             "returnRoute": "10099 → 9929",
-            "latencyMs": 163,
+            "latencyMs": 169,
             "lossPercent": 0,
-            "note": "上海 157ms · 北京 159ms"
+            "note": "京159 / 沪164 / 浙169ms 0% 丢包"
           },
           {
             "carrier": "cm",
             "label": "移动",
             "returnRoute": "CMIN2",
-            "latencyMs": 132,
+            "latencyMs": 134,
             "lossPercent": 0,
-            "note": "上海 130ms · 浙江 132ms"
+            "note": "沪130 / 浙134 / 苏140 / 京155ms"
           }
         ],
         "v6": [
@@ -558,68 +558,123 @@
             "carrier": "ct",
             "label": "电信",
             "returnRoute": "10099 → 9929",
-            "latencyMs": 162,
+            "latencyMs": 167,
             "lossPercent": 0,
-            "note": "上海 140ms · 93/93零丢包"
+            "note": "沪134 / 京155 / 浙167 / 粤171ms"
           },
           {
             "carrier": "cu",
             "label": "联通",
             "returnRoute": "10099 → 9929",
-            "latencyMs": 158,
+            "latencyMs": 165,
             "lossPercent": 0,
-            "note": "浙江 158ms · 北京 158ms"
+            "note": "京161 / 沪164 / 浙165ms 0% 丢包"
           },
           {
             "carrier": "cm",
             "label": "移动",
             "returnRoute": "10099 → 9929",
-            "latencyMs": 148,
+            "latencyMs": 157,
             "lossPercent": 0,
-            "note": "上海 133ms · 浙江 148ms"
+            "note": "沪133 / 京145 / 浙157ms 0% 丢包"
           }
         ],
-        "cernetSummary": "CERNET v4 零丢包 30/31 (10099→9929, ~177–218ms) · CERNET2 v6 零丢包 22/31 (10099→9929)"
+        "cernetSummary": "CERNET v4 零丢包 30/31 (10099→9929) · CERNET2 v6 零丢包 22/31 (10099→9929)"
       },
       "speedTests": [
         {
           "id": "intl",
           "family": "international",
-          "regionLabel": "国际方向",
+          "regionLabel": "国际互联 v4",
           "rows": [
             {
-              "label": "Apple IPv4",
-              "downMbps": 248.6,
-              "upMbps": 67.1,
+              "label": "洛杉矶 v4",
+              "downMbps": 300.0,
+              "upMbps": 293.0,
               "retransmitPercent": 0,
-              "downLatencyMs": 215,
-              "upLatencyMs": 209
+              "downLatencyMs": 1,
+              "upLatencyMs": 1
             },
             {
-              "label": "Apple IPv6",
-              "downMbps": 237.5,
-              "upMbps": 63.8,
+              "label": "东京 v4",
+              "downMbps": 251.0,
+              "upMbps": 245.0,
               "retransmitPercent": 0,
-              "downLatencyMs": 181,
-              "upLatencyMs": 177
+              "downLatencyMs": 112,
+              "upLatencyMs": 112
+            },
+            {
+              "label": "香港 v4",
+              "downMbps": 242.0,
+              "upMbps": 229.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 147,
+              "upLatencyMs": 147
+            },
+            {
+              "label": "伦敦 v4",
+              "downMbps": 246.0,
+              "upMbps": 233.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 141,
+              "upLatencyMs": 141
+            }
+          ]
+        },
+        {
+          "id": "v6-intl",
+          "family": "v6",
+          "regionLabel": "国际互联 v6",
+          "rows": [
+            {
+              "label": "洛杉矶 v6",
+              "downMbps": 296.0,
+              "upMbps": 289.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 1,
+              "upLatencyMs": 1
+            },
+            {
+              "label": "东京 v6",
+              "downMbps": 254.0,
+              "upMbps": 246.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 111,
+              "upLatencyMs": 111
+            },
+            {
+              "label": "香港 v6",
+              "downMbps": 236.0,
+              "upMbps": 221.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 157,
+              "upLatencyMs": 157
+            },
+            {
+              "label": "新加坡 v6",
+              "downMbps": 230.0,
+              "upMbps": 211.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 172,
+              "upLatencyMs": 172
             }
           ]
         },
         {
           "id": "v4-sh",
           "family": "v4",
-          "regionLabel": "上海",
+          "regionLabel": "国内单线程 (历史基准)",
           "rows": [
             {
-              "label": "电信",
-              "downMbps": 140.4,
-              "upMbps": 14.2,
-              "retransmitPercent": 2.23,
-              "downLatencyMs": 191,
-              "upLatencyMs": 281
+              "label": "上海移动",
+              "downMbps": 240.0,
+              "upMbps": 201.3,
+              "retransmitPercent": 0,
+              "downLatencyMs": 156,
+              "upLatencyMs": 152
             },
             {
-              "label": "联通",
+              "label": "上海联通",
               "downMbps": 230.8,
               "upMbps": 115.4,
               "retransmitPercent": 0,
@@ -627,97 +682,12 @@
               "upLatencyMs": 174
             },
             {
-              "label": "移动",
-              "downMbps": 240.0,
-              "upMbps": 201.3,
-              "retransmitPercent": 0,
-              "downLatencyMs": 156,
-              "upLatencyMs": 152
-            }
-          ]
-        },
-        {
-          "id": "v4-gd",
-          "family": "v4",
-          "regionLabel": "广东",
-          "rows": [
-            {
-              "label": "电信",
-              "downMbps": 133.8,
-              "upMbps": 9.6,
-              "retransmitPercent": 3.1,
-              "downLatencyMs": 196,
-              "upLatencyMs": 364
-            },
-            {
-              "label": "联通",
-              "downMbps": 221.3,
-              "upMbps": 4.9,
-              "retransmitPercent": 0,
-              "downLatencyMs": 202,
-              "upLatencyMs": 190
-            },
-            {
-              "label": "移动",
-              "downMbps": 219.8,
-              "upMbps": 181.8,
-              "retransmitPercent": 0,
-              "downLatencyMs": 213,
-              "upLatencyMs": 200
-            }
-          ]
-        },
-        {
-          "id": "v4-bj",
-          "family": "v4",
-          "regionLabel": "北京",
-          "rows": [
-            {
-              "label": "电信",
-              "downMbps": 125.8,
-              "upMbps": 7.8,
-              "retransmitPercent": 3.85,
-              "downLatencyMs": 220,
-              "upLatencyMs": 231
-            },
-            {
-              "label": "联通",
-              "downMbps": 238.8,
-              "upMbps": 5.4,
-              "retransmitPercent": 0,
-              "downLatencyMs": 165,
-              "upLatencyMs": 175
-            },
-            {
-              "label": "移动",
-              "downMbps": 237.3,
-              "upMbps": 213.3,
-              "retransmitPercent": 0,
-              "downLatencyMs": 163,
-              "upLatencyMs": 201
-            }
-          ]
-        },
-        {
-          "id": "v6-cn",
-          "family": "v6",
-          "regionLabel": "国内移动",
-          "rows": [
-            {
-              "label": "重庆移动",
-              "downMbps": 234.7,
-              "upMbps": 208.5,
-              "retransmitPercent": 0,
-              "downLatencyMs": 195,
-              "upLatencyMs": 179
-            },
-            {
-              "label": "深圳移动",
-              "downMbps": 41.7,
-              "upMbps": 16.1,
-              "retransmitPercent": 0,
-              "downLatencyMs": 178,
-              "upLatencyMs": 181
+              "label": "上海电信",
+              "downMbps": 140.4,
+              "upMbps": 14.2,
+              "retransmitPercent": 2.23,
+              "downLatencyMs": 191,
+              "upLatencyMs": 281
             }
           ]
         }
@@ -727,9 +697,10 @@
         "memOvercommit": "气球回收 ✘ · KSM ✘ (458MB RAM + 512MB Swap，小内存自动跳过 GB5/Fio)"
       },
       "reports": {
-        "ipQuality": "https://Report.Check.Place/ip/2GN1OZJN7.svg",
-        "netQualityV4": "https://Report.Check.Place/net/3HSEF4Z45.svg",
-        "netQualityV6": "https://Report.Check.Place/net/20Y8ZU051.svg",
+        "ipQuality": "https://Report.Check.Place/ip/28CSQG2NP.svg",
+        "ipQualityV6": "https://Report.Check.Place/ip/OYXN5ZO5C.svg",
+        "netQualityV4": "https://Report.Check.Place/net/21QRBMV28.svg",
+        "netQualityV6": "https://Report.Check.Place/net/2UO5DSC8D.svg",
         "tcpQuality": "https://tcpquality.ibsgss.uk/r/x-sWktOQoR",
         "hardwareQuality": "https://Report.Check.Place/hardware/14SKBX2KB.svg",
         "fullReport": "https://router-docs-sepia.vercel.app/vps-taxi-quality-report.html"
@@ -1149,8 +1120,8 @@
         "v4": "185.220.197.119"
       },
       "proxy": {
-        "inbound": "v4",
-        "outbound": "v4"
+        "inbound": "v4_only",
+        "outbound": "ipv4_only"
       },
       "badges": [
         {
@@ -1354,8 +1325,8 @@
       }
     },
     "6c6659e0-9a1e-44a1-947a-bb58a4a2e0ac": {
-      "updatedAt": "2026-12-21 20:16 CST",
-      "summary": "东京双栈轻量落地 · 去程 CMI + SoftBank / 回程 CMNET · AI & 日区流媒体全原生解锁 · EPYC 7R13 (HQ 18121 Top 1.4%)",
+      "updatedAt": "2026-12-21 22:24 CST",
+      "summary": "东京双栈落地 · v4 去程 CMI+SoftBank / v6 回程 HE→163/4837/CMI · 双栈 AI & 日区流媒体原生解锁 · EPYC 7R13 (HQ 18121 Top 1.4%)",
       "ips": {
         "v4": "212.135.215.175",
         "v6": "2a13:edc0:25:a9::a"
@@ -1366,11 +1337,11 @@
       },
       "badges": [
         {
-          "label": "去程CMI+SoftBank",
+          "label": "双栈原生解锁",
           "tone": "emerald"
         },
         {
-          "label": "东京3.3G互联",
+          "label": "东京3.7G互联",
           "tone": "blue"
         },
         {
@@ -1378,25 +1349,25 @@
           "tone": "blue"
         },
         {
-          "label": "回程CMNET",
+          "label": "v6 HE回程",
           "tone": "amber"
         }
       ],
       "bgp": {
         "upstreamsV4": "AS216211 Cyberverse LLC (GTT AS3257 分配) · 去程 CMI 东京 → SoftBank BBTEC → AS216211",
-        "upstreamsV6": "AS216211 / AS218737 SP Networking · 去程 CMI 东京直入",
-        "carrierNote": "去程杭州移动经 CMI 东京 + SoftBank 接入；回程经上海移动 CMNET（不经 CMI/软银，RTT ~151ms，iperf3 下行稳态 ~50 Mbps）；国际互联东京 3.3 Gbps / 香港 1.7 Gbps。",
+        "upstreamsV6": "AS218737 SP NETWORKING, LLC (RIPE /48) · 2 IX / 2 Upstream / 1 Peer → 全三网经 HE (AS6939) 回程",
+        "carrierNote": "IPv4 去程杭州移动经 CMI 东京 + SoftBank 接入，回程经上海 CMNET（RTT ~151ms，iperf3 下行稳态 ~50 Mbps）；IPv6 全三网走 HE→163/4837/CMI（浙江电信 149ms / 移动 164ms / 联通 186ms），16 MiB 缓冲调优后 IPv6 国际互联东京 3.7 Gbps / 香港 1.2 Gbps / 洛杉矶 547 Mbps。",
         "congestion": "bbr / fq (rmem/wmem max 16 MiB)"
       },
       "ipQuality": {
         "v4": {
           "ipType": "广播 IP (GB → JP)",
-          "usageType": "机房 (IPinfo / ipregistry / ipapi / IP2L)",
+          "usageType": "机房 (IPinfo / ipregistry / ipapi / IP2L / AbuseIPDB)",
           "asn": "AS216211",
           "org": "Cyberverse LLC",
           "riskLevel": "中低风险 (IP2L 标高)",
           "riskScore": "IP2L 99 / Scamalytics 0 / ipapi 0.00% / AbuseIPDB 0",
-          "blacklist": "有效 423 · 正常 412 · 已标记 11 · 黑名单 0",
+          "blacklist": "有效 423 · 正常 402 · 已标记 21 · 黑名单 0",
           "smtp25": "占用",
           "unlocks": [
             {
@@ -1454,6 +1425,67 @@
               "method": "原生"
             }
           ]
+        },
+        "v6": {
+          "ipType": "广播 IP (SG → JP)",
+          "usageType": "机房 (IPinfo / ipregistry)",
+          "asn": "AS218737",
+          "org": "SP NETWORKING, LLC",
+          "riskLevel": "低风险",
+          "riskScore": "IPinfo / ipregistry / IPWHOIS 全标 JP · 无滥用/代理标记",
+          "smtp25": "占用",
+          "unlocks": [
+            {
+              "service": "Gemini",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Claude",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "OpenAI",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Netflix",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Disney+",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "YouTube",
+              "status": "unlocked",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "Reddit",
+              "status": "restricted",
+              "region": "JP",
+              "method": "原生"
+            },
+            {
+              "service": "AmazonPV",
+              "status": "blocked"
+            },
+            {
+              "service": "TikTok",
+              "status": "blocked"
+            }
+          ]
         }
       },
       "routes": {
@@ -1462,9 +1494,9 @@
             "carrier": "ct",
             "label": "电信",
             "returnRoute": "普通国际回程",
-            "latencyMs": 160,
+            "latencyMs": 154,
             "lossPercent": 0,
-            "note": "浙江电信 ~160ms，各省普遍 160–200ms"
+            "note": "浙江电信 ~154–160ms，各省普遍 160–200ms"
           },
           {
             "carrier": "cu",
@@ -1472,15 +1504,41 @@
             "returnRoute": "4837",
             "latencyMs": 188,
             "lossPercent": 0,
-            "note": "浙江联通 ~188ms 0%；广东晚高峰拥塞"
+            "note": "浙江联通 ~188–203ms 0%；广东晚高峰拥塞"
           },
           {
             "carrier": "cm",
             "label": "移动",
             "returnRoute": "上海 CMNET (AS9808)",
-            "latencyMs": 151,
+            "latencyMs": 149,
             "lossPercent": 0,
             "note": "去程 CMI+SoftBank，回程绕上海 CMNET (~50 Mbps)"
+          }
+        ],
+        "v6": [
+          {
+            "carrier": "ct",
+            "label": "电信",
+            "returnRoute": "HE → 163",
+            "latencyMs": 149,
+            "lossPercent": 0,
+            "note": "浙149 / 沪152 / 粤174 / 京179ms"
+          },
+          {
+            "carrier": "cu",
+            "label": "联通",
+            "returnRoute": "HE → 4837",
+            "latencyMs": 186,
+            "lossPercent": 0,
+            "note": "浙186 / 京187 / 沪189 / 粤213ms"
+          },
+          {
+            "carrier": "cm",
+            "label": "移动",
+            "returnRoute": "HE → CMI",
+            "latencyMs": 164,
+            "lossPercent": 0,
+            "note": "沪153 / 京157 / 浙164 / 粤176ms"
           }
         ]
       },
@@ -1503,10 +1561,10 @@
         {
           "id": "intl",
           "family": "international",
-          "regionLabel": "国际互联",
+          "regionLabel": "国际互联 v4",
           "rows": [
             {
-              "label": "东京 (NetQuality)",
+              "label": "东京 (NetQuality v4)",
               "downMbps": 3372.0,
               "upMbps": 4924.0,
               "retransmitPercent": 0,
@@ -1514,7 +1572,7 @@
               "upLatencyMs": 9
             },
             {
-              "label": "香港 (NetQuality)",
+              "label": "香港 (NetQuality v4)",
               "downMbps": 1672.0,
               "upMbps": 2260.0,
               "retransmitPercent": 0,
@@ -1522,12 +1580,51 @@
               "upLatencyMs": 47
             },
             {
-              "label": "洛杉矶 (NetQuality)",
+              "label": "洛杉矶 (NetQuality v4)",
               "downMbps": 726.0,
               "upMbps": 372.0,
               "retransmitPercent": 0,
               "downLatencyMs": 182,
               "upLatencyMs": 182
+            }
+          ]
+        },
+        {
+          "id": "v6-intl",
+          "family": "v6",
+          "regionLabel": "国际互联 v6",
+          "rows": [
+            {
+              "label": "东京 (NetQuality v6)",
+              "downMbps": 3722.0,
+              "upMbps": 3000.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 3,
+              "upLatencyMs": 3
+            },
+            {
+              "label": "香港 (NetQuality v6)",
+              "downMbps": 1203.0,
+              "upMbps": 865.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 60,
+              "upLatencyMs": 60
+            },
+            {
+              "label": "新加坡 (NetQuality v6)",
+              "downMbps": 805.0,
+              "upMbps": 1066.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 72,
+              "upLatencyMs": 72
+            },
+            {
+              "label": "洛杉矶 (NetQuality v6)",
+              "downMbps": 522.0,
+              "upMbps": 547.0,
+              "retransmitPercent": 0,
+              "downLatencyMs": 113,
+              "upLatencyMs": 113
             }
           ]
         }
@@ -1557,7 +1654,7 @@
         }
       },
       "reports": {
-        "ipQuality": "https://Report.Check.Place/ip/1ITNVFJVZ.svg",
+        "ipQuality": "https://Report.Check.Place/ip/3U8BH5OMT.svg",
         "netQualityV4": "https://Report.Check.Place/net/3C8XIEM4S.svg",
         "hardwareQuality": "https://Report.Check.Place/hardware/3FXJN3DG2.svg",
         "geekbench5": "https://browser.geekbench.com/v5/cpu/24924852",
